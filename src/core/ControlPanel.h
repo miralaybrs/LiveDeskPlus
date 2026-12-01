@@ -1,0 +1,211 @@
+#pragma once
+
+#include <windows.h>
+#include <d2d1.h>
+#include <dwrite.h>
+#include <wrl/client.h>
+
+#include <filesystem>
+#include <functional>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "core/TrayIcon.h"
+
+namespace lse {
+
+struct EffectParams {
+    float speed      = 1.0f; // 0.0 .. 3.0
+    float intensity  = 1.0f; // 0.0 .. 2.5
+    float scale      = 1.0f; // 0.3 .. 2.5
+    float mouseReact = 1.0f; // 0.0 .. 2.5
+    float audioReact = 1.0f; // 0.0 .. 2.5
+    float blurGlow   = 1.0f; // 0.0 .. 2.5
+    float colorShift = 0.0f; // 0.0 .. 1.0
+    float vignette   = 0.5f; // 0.0 .. 1.5
+    bool  colorShiftEnabled = false;
+    COLORREF bgColorA = RGB(19, 30, 58);  // Top/Primary gradient color
+    COLORREF bgColorB = RGB(45, 27, 84);  // Bottom/Secondary gradient color
+};
+
+struct ControlPanelCallbacks {
+    std::function<std::vector<std::filesystem::path>()> getShaderList;
+    std::function<std::filesystem::path()> getActiveShader;
+    std::function<void(const std::filesystem::path&)> onSelectShader;
+    std::function<void()> onCreateCustomShader;
+    std::function<void()> onEditActiveShader;
+    std::function<void()> onSelectPhoto;
+    std::function<void()> onUseDesktopWallpaper;
+    std::function<std::vector<std::filesystem::path>()> getPresetWallpapers;
+    std::function<void(const std::filesystem::path&)> onSelectPresetWallpaper;
+    std::function<std::wstring()> getActivePhotoName;
+    std::function<std::filesystem::path()> getActivePhotoPath;
+    std::function<std::pair<UINT, UINT>()> getActivePhotoSize;
+    std::function<bool()> isAutoStartEnabled;
+    std::function<void()> onToggleAutoStart;
+    std::function<FpsMode()> getFpsMode;
+    std::function<void(FpsMode)> onSelectFpsMode;
+    std::function<bool()> isManualPaused;
+    std::function<void()> onTogglePause;
+    std::function<void()> onReloadShaders;
+    std::function<EffectParams()> getParams;
+    std::function<void(const EffectParams&)> onParamsChanged;
+    std::function<void()> onExit;
+};
+
+class ControlPanel {
+public:
+    ControlPanel() = default;
+    ~ControlPanel();
+
+    ControlPanel(const ControlPanel&) = delete;
+    ControlPanel& operator=(const ControlPanel&) = delete;
+
+    bool Create(HINSTANCE hInstance, ControlPanelCallbacks callbacks);
+    void Destroy();
+
+    void Show();
+    void Hide();
+    void Toggle();
+    bool IsVisible() const;
+
+    void RefreshState();
+
+private:
+    enum class Language { TR = 0, EN = 1 };
+    enum class FilterTab { All = 0, Photo = 1, Shaders = 2 };
+
+    enum class ButtonId {
+        None = 0,
+        LangToggle,
+        AutoStartToggle,
+        TabAll,
+        TabPhoto,
+        TabShaders,
+        NewShader,
+        EditShader,
+        SelectPhoto,
+        DesktopWallpaper,
+        PresetDefault,
+        PresetCalm,
+        PresetNeon,
+        ColorShiftToggle,
+        PickBgColorA,
+        PickBgColorB,
+        Fps30,
+        Fps60,
+        FpsVSync,
+        PauseResume,
+        Reload,
+        ExitApp
+    };
+
+    struct UiButton {
+        ButtonId id = ButtonId::None;
+        D2D1_RECT_F rect{};
+        bool primary = false;
+        bool danger = false;
+        bool glass = false;
+        bool smallFont = false;
+    };
+
+    struct GalleryThumb {
+        std::filesystem::path path;
+        D2D1_RECT_F rect{};
+        Microsoft::WRL::ComPtr<ID2D1Bitmap> bitmap;
+    };
+
+    static LRESULT CALLBACK StaticWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
+    LRESULT WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
+
+    bool InitDirect2D();
+    bool EnsureRenderTarget();
+    void DiscardRenderTarget();
+    Microsoft::WRL::ComPtr<ID2D1Bitmap> LoadD2DBitmapFromFile(const std::filesystem::path& path, UINT maxWidth) const;
+    void ReloadPhotoThumbnail();
+    void ReloadGalleryThumbnails();
+    void RebuildFilteredShaders();
+    void BuildLayout();
+    void Paint();
+
+    const wchar_t* ButtonLabel(ButtonId id, bool paused, bool autoStart) const;
+    const wchar_t* SliderLabel(int idx) const;
+
+    void HandleMouseMove(float x, float y);
+    void HandleMouseDown(float x, float y);
+    void HandleMouseUp();
+    void HandleMouseWheel(int delta);
+    void UpdateSliderFromMouseX(int sliderIdx, float mouseX);
+    void TriggerButton(ButtonId id);
+    float GetParamByIndex(int idx) const;
+    void SetParamByIndex(int idx, float value);
+
+    static constexpr const wchar_t* kWindowClassName = L"LiveDeskPlus_ProD2DStudioClass";
+    static constexpr int kClientW = 1140;
+    static constexpr int kClientH = 762;
+    static constexpr int kNumSliders = 8;
+    static constexpr int kNumBgSwatches = 10;
+
+    HINSTANCE hInstance_ = nullptr;
+    HWND hwnd_ = nullptr;
+    HICON appIcon_ = nullptr;
+    bool classRegistered_ = false;
+    bool trackingMouse_ = false;
+
+    // Direct2D / DirectWrite resources
+    Microsoft::WRL::ComPtr<ID2D1Factory> d2dFactory_;
+    Microsoft::WRL::ComPtr<IDWriteFactory> dwriteFactory_;
+    Microsoft::WRL::ComPtr<ID2D1HwndRenderTarget> rt_;
+    Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> solidBrush_;
+    Microsoft::WRL::ComPtr<ID2D1LinearGradientBrush> bgGradBrush_;
+    Microsoft::WRL::ComPtr<ID2D1LinearGradientBrush> accentGradBrush_;
+    Microsoft::WRL::ComPtr<ID2D1LinearGradientBrush> primaryBtnGradBrush_;
+    Microsoft::WRL::ComPtr<ID2D1Bitmap> photoThumbBitmap_;
+    std::filesystem::path loadedThumbPath_;
+
+    Microsoft::WRL::ComPtr<IDWriteTextFormat> fmtHeader_;
+    Microsoft::WRL::ComPtr<IDWriteTextFormat> fmtSubtitle_;
+    Microsoft::WRL::ComPtr<IDWriteTextFormat> fmtSection_;
+    Microsoft::WRL::ComPtr<IDWriteTextFormat> fmtRegular_;
+    Microsoft::WRL::ComPtr<IDWriteTextFormat> fmtRegularBold_;
+    Microsoft::WRL::ComPtr<IDWriteTextFormat> fmtSmall_;
+    Microsoft::WRL::ComPtr<IDWriteTextFormat> fmtBadge_;
+    Microsoft::WRL::ComPtr<IDWriteTextFormat> fmtValue_;
+
+    // Layout geometry (DIPs)
+    D2D1_RECT_F cardLeft_{};
+    D2D1_RECT_F cardPhoto_{};
+    D2D1_RECT_F photoPreviewRect_{};
+    D2D1_RECT_F cardParams_{};
+    D2D1_RECT_F listViewport_{};
+    D2D1_RECT_F sliderTracks_[kNumSliders] = {};
+    D2D1_RECT_F sliderHitRects_[kNumSliders] = {};
+    D2D1_RECT_F bgSwatchRects_[kNumBgSwatches] = {};
+    D2D1_RECT_F websiteLinkRect_{};
+    std::vector<UiButton> buttons_;
+    std::vector<GalleryThumb> galleryThumbs_;
+
+    // State
+    ControlPanelCallbacks callbacks_{};
+    Language lang_ = Language::TR;
+    FilterTab activeTab_ = FilterTab::All;
+    std::vector<std::filesystem::path> allShaders_;
+    std::vector<std::filesystem::path> filteredShaders_;
+    std::filesystem::path activeShaderPath_;
+    int hoveredShaderIdx_ = -1;
+    int hoveredGalleryIdx_ = -1;
+    int hoveredSwatchIdx_ = -1;
+    bool hoveredWebsite_ = false;
+    float scrollOffset_ = 0.0f;
+    float maxScroll_ = 0.0f;
+
+    ButtonId hoveredButton_ = ButtonId::None;
+    ButtonId pressedButton_ = ButtonId::None;
+    int hoveredSlider_ = -1;
+    int draggingSlider_ = -1;
+
+    EffectParams params_{};
+};
+
+} // namespace lse

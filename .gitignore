@@ -1,0 +1,18 @@
+# Build outputs
+build/
+build-*/
+out/
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+
+# IDE & Editor files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+CMakeUserPresets.json
