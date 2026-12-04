@@ -1,9 +1,9 @@
-# LIVEDESK PLUS v1.1
+# LIVEDESK PLUS v1.2
 
 Ultra-lightweight, native Windows 10 & Windows 11 (24H2+) live wallpaper & real-time HLSL shader studio built with **C++20, Win32 API, DirectX 11, Direct2D/DirectWrite, WIC, and WASAPI** — with **zero external dependencies** (no Electron, no CEF, no Qt, no third-party audio/image libraries).
 
 > **Author:** Hakan GERMAN · [www.markadestek.com](https://www.markadestek.com)  
-> **Version:** `1.1`
+> **Version:** `1.2`
 
 ---
 
