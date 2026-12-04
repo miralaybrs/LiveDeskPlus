@@ -43,7 +43,9 @@ jobs:
           path: dist/LiveDeskPlus-win64.zip
 
       - name: Sign with SignPath Foundation (when configured)
-        if: ${{ github.ref == 'refs/heads/main' && secrets.SIGNPATH_API_TOKEN != '' }}
+        env:
+          SIGNPATH_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        if: ${{ github.ref == 'refs/heads/main' && env.SIGNPATH_TOKEN != '' }}
         uses: signpath/github-action-submit-signing-request@v1
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
