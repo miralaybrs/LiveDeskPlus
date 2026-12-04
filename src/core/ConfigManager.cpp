@@ -100,6 +100,7 @@ bool ConfigManager::Load(AppConfig& outConfig) const {
             else if (key == L"ActivePhoto")     outConfig.activePhotoPath = val;
             else if (key == L"FpsMode")         outConfig.fpsMode = static_cast<FpsMode>(std::clamp(ParseInt(val, 1), 0, 2));
             else if (key == L"LangTurkish")     outConfig.langTurkish = (ParseInt(val, 1) != 0);
+            else if (key == L"LightTheme")      outConfig.lightTheme = (ParseInt(val, 0) != 0);
             else if (key == L"ClockEnabled")    outConfig.clockEnabled = (ParseInt(val, 1) != 0);
             else if (key == L"ClockPosition")   outConfig.clockPosition = std::clamp(ParseInt(val, 0), 0, 3);
             else if (key == L"SlideshowMinutes") outConfig.slideshowMinutes = ParseInt(val, 0);
@@ -142,6 +143,7 @@ bool ConfigManager::Save(const AppConfig& config) const {
     writeLine(L"ActivePhoto=" + config.activePhotoPath);
     writeLine(L"FpsMode=" + std::to_wstring(static_cast<int>(config.fpsMode)));
     writeLine(L"LangTurkish=" + std::wstring(config.langTurkish ? L"1" : L"0"));
+    writeLine(L"LightTheme=" + std::wstring(config.lightTheme ? L"1" : L"0"));
     writeLine(L"ClockEnabled=" + std::wstring(config.clockEnabled ? L"1" : L"0"));
     writeLine(L"ClockPosition=" + std::to_wstring(config.clockPosition));
     writeLine(L"SlideshowMinutes=" + std::to_wstring(config.slideshowMinutes));

@@ -592,6 +592,13 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
         appConfig.langTurkish = isTr;
         configManager.Save(appConfig);
     };
+    panelCallbacks.isLightTheme = [&]() {
+        return appConfig.lightTheme;
+    };
+    panelCallbacks.onThemeChanged = [&](bool isLight) {
+        appConfig.lightTheme = isLight;
+        configManager.Save(appConfig);
+    };
     panelCallbacks.getActivePhotoName = [&]() -> std::wstring {
         if (backgroundTexture.isCustomPhoto && !backgroundTexture.sourcePath.empty()) {
             return backgroundTexture.sourcePath.filename().wstring();

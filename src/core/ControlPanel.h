@@ -55,6 +55,8 @@ struct ControlPanelCallbacks {
     std::function<void()> onCycleSlideshow;
     std::function<bool()> isTurkishLanguage;
     std::function<void(bool)> onLanguageChanged;
+    std::function<bool()> isLightTheme;
+    std::function<void(bool)> onThemeChanged;
     std::function<FpsMode()> getFpsMode;
     std::function<void(FpsMode)> onSelectFpsMode;
     std::function<bool()> isManualPaused;
@@ -90,6 +92,7 @@ private:
 
     enum class ButtonId {
         None = 0,
+        ThemeToggle,
         LangToggle,
         AutoStartToggle,
         TabAll,
@@ -203,6 +206,7 @@ private:
     // State
     ControlPanelCallbacks callbacks_{};
     Language lang_ = Language::TR;
+    bool lightTheme_ = false;
     FilterTab activeTab_ = FilterTab::All;
     std::vector<std::filesystem::path> allShaders_;
     std::vector<std::filesystem::path> filteredShaders_;

@@ -15,6 +15,7 @@ struct AppConfig {
     std::wstring activePhotoPath;
     FpsMode fpsMode = FpsMode::Fps60;
     bool langTurkish = true;
+    bool lightTheme = false;
     bool clockEnabled = true;
     int clockPosition = 0;       // 0=TopRight, 1=Center, 2=BottomLeft, 3=BottomRight
     int slideshowMinutes = 0;    // 0=Off, 1, 5, 15
