@@ -480,6 +480,43 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
     panelCallbacks.onSelectShader = [&](const std::filesystem::path& path) {
         selectShaderWithPerEffectSettings(path);
     };
+    panelCallbacks.renderShaderThumbnail = [&](const std::filesystem::path& shaderPath,
+                                               UINT thumbW, UINT thumbH,
+                                               std::vector<uint8_t>& outBgra) -> bool {
+        Microsoft::WRL::ComPtr<ID3D11PixelShader> tempPs;
+        if (!shaderManager.CompilePixelShader(shaderPath, tempPs)) {
+            return false;
+        }
+        const std::wstring key = shaderPath.filename().wstring();
+        const auto it = appConfig.shaderParams.find(key);
+        const lse::EffectParams p = (it != appConfig.shaderParams.end()) ? it->second : lse::EffectParams{};
+
+        lse::ShaderConstants sc{};
+        const float bgW = static_cast<float>(backgroundTexture.width > 0 ? backgroundTexture.width : 1);
+        const float bgH = static_cast<float>(backgroundTexture.height > 0 ? backgroundTexture.height : 1);
+        sc.iBackgroundInfo[0] = bgW;
+        sc.iBackgroundInfo[1] = bgH;
+        sc.iBackgroundInfo[2] = backgroundTexture.isCustomPhoto ? 1.0f : 0.0f;
+        sc.iBackgroundInfo[3] = bgW / bgH;
+        sc.iParams0[0] = p.speed;
+        sc.iParams0[1] = p.intensity;
+        sc.iParams0[2] = p.scale;
+        sc.iParams0[3] = p.mouseReact;
+        sc.iParams1[0] = p.audioReact;
+        sc.iParams1[1] = p.blurGlow;
+        sc.iParams1[2] = p.colorShiftEnabled ? p.colorShift : 0.0f;
+        sc.iParams1[3] = p.vignette;
+        sc.iBgColorA[0] = static_cast<float>(GetRValue(p.bgColorA)) / 255.0f;
+        sc.iBgColorA[1] = static_cast<float>(GetGValue(p.bgColorA)) / 255.0f;
+        sc.iBgColorA[2] = static_cast<float>(GetBValue(p.bgColorA)) / 255.0f;
+        sc.iBgColorA[3] = p.colorShiftEnabled ? 1.0f : 0.0f;
+        sc.iBgColorB[0] = static_cast<float>(GetRValue(p.bgColorB)) / 255.0f;
+        sc.iBgColorB[1] = static_cast<float>(GetGValue(p.bgColorB)) / 255.0f;
+        sc.iBgColorB[2] = static_cast<float>(GetBValue(p.bgColorB)) / 255.0f;
+        sc.iBgColorB[3] = 1.0f;
+
+        return renderer.RenderShaderThumbnail(tempPs.Get(), backgroundTexture.srv.Get(), sc, thumbW, thumbH, outBgra);
+    };
     panelCallbacks.onCreateCustomShader = [&]() {
         const auto created = CreateNewCustomShader(shaderDir);
         if (!created.empty()) {

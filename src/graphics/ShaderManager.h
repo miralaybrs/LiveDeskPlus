@@ -35,9 +35,11 @@ public:
     ID3D11PixelShader* GetActivePixelShader() const { return activePixelShader_.Get(); }
     const std::filesystem::path& GetActiveShaderPath() const { return activeShaderPath_; }
 
-private:
+    // Compiles a pixel shader into outShader without changing the active shader (used for GPU thumbnails).
     bool CompilePixelShader(const std::filesystem::path& shaderPath,
                             Microsoft::WRL::ComPtr<ID3D11PixelShader>& outShader) const;
+
+private:
     std::filesystem::file_time_type SafeLastWriteTime(const std::filesystem::path& path) const;
 
     ID3D11Device* device_ = nullptr;

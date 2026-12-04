@@ -5,9 +5,11 @@
 #include <dwrite.h>
 #include <wrl/client.h>
 
+#include <cstdint>
 #include <filesystem>
 #include <functional>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -25,14 +27,15 @@ struct EffectParams {
     float colorShift = 0.0f; // 0.0 .. 1.0
     float vignette   = 0.5f; // 0.0 .. 1.5
     bool  colorShiftEnabled = false;
-    COLORREF bgColorA = RGB(19, 30, 58);  // Top/Primary gradient color
-    COLORREF bgColorB = RGB(45, 27, 84);  // Bottom/Secondary gradient color
+    COLORREF bgColorA = RGB(29, 46, 94);
+    COLORREF bgColorB = RGB(76, 45, 140);
 };
 
 struct ControlPanelCallbacks {
     std::function<std::vector<std::filesystem::path>()> getShaderList;
     std::function<std::filesystem::path()> getActiveShader;
     std::function<void(const std::filesystem::path&)> onSelectShader;
+    std::function<bool(const std::filesystem::path&, UINT, UINT, std::vector<uint8_t>&)> renderShaderThumbnail;
     std::function<void()> onCreateCustomShader;
     std::function<void()> onEditActiveShader;
     std::function<void()> onSelectPhoto;
@@ -79,6 +82,7 @@ public:
     bool IsVisible() const;
 
     void RefreshState();
+    void InvalidatePhotoShaderThumbnails();
 
 private:
     enum class Language { TR = 0, EN = 1 };
@@ -116,8 +120,7 @@ private:
         ButtonId id = ButtonId::None;
         D2D1_RECT_F rect{};
         bool primary = false;
-        bool danger = false;
-        bool glass = false;
+        bool subtle = false;
         bool smallFont = false;
     };
 
@@ -134,11 +137,14 @@ private:
     bool EnsureRenderTarget();
     void DiscardRenderTarget();
     Microsoft::WRL::ComPtr<ID2D1Bitmap> LoadD2DBitmapFromFile(const std::filesystem::path& path, UINT maxWidth) const;
-    void ReloadPhotoThumbnail();
+    ID2D1Bitmap* GetOrCreateShaderThumb(const std::filesystem::path& shaderPath);
     void ReloadGalleryThumbnails();
     void RebuildFilteredShaders();
     void BuildLayout();
     void Paint();
+
+    D2D1_RECT_F GetShaderCardRect(int index) const;
+    int HitTestShaderCard(float x, float y) const;
 
     const wchar_t* ButtonLabel(ButtonId id, bool paused, bool autoStart) const;
     const wchar_t* SliderLabel(int idx) const;
@@ -152,11 +158,12 @@ private:
     float GetParamByIndex(int idx) const;
     void SetParamByIndex(int idx, float value);
 
-    static constexpr const wchar_t* kWindowClassName = L"LiveDeskPlus_ProD2DStudioClass";
-    static constexpr int kClientW = 1220;
+    static constexpr const wchar_t* kWindowClassName = L"LiveDeskPlus_ProGraphiteStudioClass";
+    static constexpr int kClientW = 1240;
     static constexpr int kClientH = 790;
     static constexpr int kNumSliders = 8;
     static constexpr int kNumBgSwatches = 10;
+    static constexpr int kGridCols = 3;
 
     HINSTANCE hInstance_ = nullptr;
     HWND hwnd_ = nullptr;
@@ -169,27 +176,23 @@ private:
     Microsoft::WRL::ComPtr<IDWriteFactory> dwriteFactory_;
     Microsoft::WRL::ComPtr<ID2D1HwndRenderTarget> rt_;
     Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> solidBrush_;
-    Microsoft::WRL::ComPtr<ID2D1LinearGradientBrush> bgGradBrush_;
-    Microsoft::WRL::ComPtr<ID2D1LinearGradientBrush> accentGradBrush_;
-    Microsoft::WRL::ComPtr<ID2D1LinearGradientBrush> primaryBtnGradBrush_;
-    Microsoft::WRL::ComPtr<ID2D1Bitmap> photoThumbBitmap_;
-    std::filesystem::path loadedThumbPath_;
 
-    Microsoft::WRL::ComPtr<IDWriteTextFormat> fmtHeader_;
-    Microsoft::WRL::ComPtr<IDWriteTextFormat> fmtSubtitle_;
+    std::unordered_map<std::wstring, Microsoft::WRL::ComPtr<ID2D1Bitmap>> shaderThumbCache_;
+    std::filesystem::path lastThumbPhotoPath_;
+
+    Microsoft::WRL::ComPtr<IDWriteTextFormat> fmtBrand_;
     Microsoft::WRL::ComPtr<IDWriteTextFormat> fmtSection_;
+    Microsoft::WRL::ComPtr<IDWriteTextFormat> fmtCardTitle_;
     Microsoft::WRL::ComPtr<IDWriteTextFormat> fmtRegular_;
-    Microsoft::WRL::ComPtr<IDWriteTextFormat> fmtRegularBold_;
+    Microsoft::WRL::ComPtr<IDWriteTextFormat> fmtBtn_;
     Microsoft::WRL::ComPtr<IDWriteTextFormat> fmtSmall_;
     Microsoft::WRL::ComPtr<IDWriteTextFormat> fmtBadge_;
     Microsoft::WRL::ComPtr<IDWriteTextFormat> fmtValue_;
 
-    // Layout geometry (DIPs)
-    D2D1_RECT_F cardLeft_{};
-    D2D1_RECT_F cardPhoto_{};
-    D2D1_RECT_F photoPreviewRect_{};
-    D2D1_RECT_F cardParams_{};
-    D2D1_RECT_F listViewport_{};
+    // Layout regions
+    D2D1_RECT_F photoStripRect_{};
+    D2D1_RECT_F gridViewport_{};
+    D2D1_RECT_F inspectorRect_{};
     D2D1_RECT_F sliderTracks_[kNumSliders] = {};
     D2D1_RECT_F sliderHitRects_[kNumSliders] = {};
     D2D1_RECT_F bgSwatchRects_[kNumBgSwatches] = {};

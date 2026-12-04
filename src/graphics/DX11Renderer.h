@@ -3,6 +3,8 @@
 #include <d3d11.h>
 #include <dxgi.h>
 #include <wrl/client.h>
+#include <cstdint>
+#include <vector>
 
 #include "graphics/PingPongBuffer.h"
 
@@ -47,6 +49,14 @@ public:
                      ID3D11ShaderResourceView* backgroundPrevSRV = nullptr,
                      ID3D11ShaderResourceView* clockSRV = nullptr,
                      const float clockUvRect[4] = nullptr);
+
+    // Renders a single offscreen GPU preview thumbnail (BGRA8) of any pixel shader.
+    bool RenderShaderThumbnail(ID3D11PixelShader* pixelShader,
+                               ID3D11ShaderResourceView* backgroundSRV,
+                               const ShaderConstants& baseConstants,
+                               UINT thumbW,
+                               UINT thumbH,
+                               std::vector<uint8_t>& outBgraPixels);
 
     ID3D11Device* GetDevice() const { return device_.Get(); }
     ID3D11DeviceContext* GetContext() const { return context_.Get(); }

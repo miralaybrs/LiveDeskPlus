@@ -21,9 +21,35 @@ inline D2D1_COLOR_F Hex(uint32_t rgb, float a = 1.0f) {
     );
 }
 
+inline D2D1_COLOR_F ColorRefToD2D(COLORREF c, float a = 1.0f) {
+    return D2D1::ColorF(
+        static_cast<float>(GetRValue(c)) / 255.0f,
+        static_cast<float>(GetGValue(c)) / 255.0f,
+        static_cast<float>(GetBValue(c)) / 255.0f,
+        a
+    );
+}
+
 inline bool PtInRectF(const D2D1_RECT_F& r, float x, float y) {
     return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
 }
+
+// Neutral Windows 11 Pro / Graphite Studio Palette (zero AI-purple clichés)
+constexpr uint32_t kColCanvas      = 0x141518;
+constexpr uint32_t kColSurface     = 0x1B1D22;
+constexpr uint32_t kColControl     = 0x23262E;
+constexpr uint32_t kColControlHov  = 0x2C303A;
+constexpr uint32_t kColControlPrs  = 0x1C1E24;
+constexpr uint32_t kColBorder      = 0x2C303A;
+constexpr uint32_t kColBorderHov   = 0x454B59;
+constexpr uint32_t kColAccent      = 0x3B82F6;
+constexpr uint32_t kColAccentHov   = 0x4F8FF7;
+constexpr uint32_t kColAccentPrs   = 0x2563EB;
+constexpr uint32_t kColText        = 0xF3F4F6;
+constexpr uint32_t kColTextSub     = 0x9CA3AF;
+constexpr uint32_t kColTextMuted   = 0x6B7280;
+constexpr uint32_t kColGreen       = 0x22C55E;
+constexpr uint32_t kColAmber       = 0xF59E0B;
 
 struct SliderSpec {
     const wchar_t* labelTR;
@@ -34,14 +60,14 @@ struct SliderSpec {
 };
 
 constexpr SliderSpec kSliderSpecs[8] = {
-    { L"H\u0131z",                 L"Speed",           0.00f, 3.00f, 1.00f },
-    { L"Yo\u011Funluk",            L"Intensity",       0.00f, 2.50f, 1.00f },
+    { L"H\u0131z",                         L"Speed",           0.00f, 3.00f, 1.00f },
+    { L"Yo\u011Funluk",                    L"Intensity",       0.00f, 2.50f, 1.00f },
     { L"\u00D6l\u00E7ek / S\u0131kl\u0131k", L"Scale / Density", 0.30f, 2.50f, 1.00f },
-    { L"Fare Tepkisi",             L"Mouse React",     0.00f, 2.50f, 1.00f },
-    { L"Ses Tepkisi",              L"Audio React",     0.00f, 2.50f, 1.00f },
+    { L"Fare Tepkisi",                     L"Mouse React",     0.00f, 2.50f, 1.00f },
+    { L"Ses Tepkisi",                      L"Audio React",     0.00f, 2.50f, 1.00f },
     { L"Bulan\u0131kl\u0131k / Par\u0131lt\u0131", L"Blur / Glow", 0.00f, 2.50f, 1.00f },
-    { L"Renk Kayd\u0131rma",       L"Color Shift",     0.00f, 1.00f, 0.00f },
-    { L"Vinyet",                   L"Vignette",        0.00f, 1.50f, 0.50f }
+    { L"Renk Kayd\u0131rma",               L"Color Shift",     0.00f, 1.00f, 0.00f },
+    { L"Vinyet",                           L"Vignette",        0.00f, 1.50f, 0.50f }
 };
 
 struct BgGradientPreset {
@@ -50,49 +76,21 @@ struct BgGradientPreset {
 };
 
 constexpr BgGradientPreset kBgPresets[10] = {
-    { RGB(29, 46, 94),   RGB(76, 45, 140)  }, // Aurora Indigo
-    { RGB(45, 31, 110),  RGB(139, 47, 201) }, // Cyber Violet
-    { RGB(22, 101, 138), RGB(34, 184, 207) }, // Tropical Ocean
-    { RGB(184, 59, 94),  RGB(240, 138, 93) }, // Sunset Coral
-    { RGB(116, 192, 252), RGB(208, 235, 255) }, // Sky Breeze (Bright)
-    { RGB(248, 187, 208), RGB(179, 229, 252) }, // Cotton Candy (Pastel)
-    { RGB(255, 216, 168), RGB(255, 243, 191) }, // Peach Cream (Warm Light)
-    { RGB(150, 242, 215), RGB(227, 250, 252) }, // Mint Pearl (Fresh Light)
-    { RGB(208, 191, 255), RGB(243, 217, 250) }, // Lavender Mist (Pastel)
-    { RGB(233, 236, 239), RGB(255, 255, 255) }  // Snow Pearl (Pure Light)
+    { RGB(29, 46, 94),    RGB(76, 45, 140)  },
+    { RGB(45, 31, 110),   RGB(139, 47, 201) },
+    { RGB(22, 101, 138),  RGB(34, 184, 207) },
+    { RGB(184, 59, 94),   RGB(240, 138, 93) },
+    { RGB(116, 192, 252), RGB(208, 235, 255) },
+    { RGB(248, 187, 208), RGB(179, 229, 252) },
+    { RGB(255, 216, 168), RGB(255, 243, 191) },
+    { RGB(150, 242, 215), RGB(227, 250, 252) },
+    { RGB(208, 191, 255), RGB(243, 217, 250) },
+    { RGB(233, 236, 239), RGB(255, 255, 255) }
 };
 
-inline D2D1_COLOR_F ColorRefToD2D(COLORREF c, float a = 1.0f) {
-    return D2D1::ColorF(
-        static_cast<float>(GetRValue(c)) / 255.0f,
-        static_cast<float>(GetGValue(c)) / 255.0f,
-        static_cast<float>(GetBValue(c)) / 255.0f,
-        a
-    );
-}
-
-bool PickCustomColorDialog(HWND owner, COLORREF& inOutColor) {
-    static COLORREF customColors[16] = {
-        RGB(19, 30, 58), RGB(45, 27, 84), RGB(13, 43, 62), RGB(18, 91, 107),
-        RGB(48, 22, 54), RGB(115, 44, 62), RGB(14, 41, 36), RGB(25, 77, 68),
-        RGB(22, 18, 51), RGB(78, 29, 112), RGB(24, 30, 44), RGB(46, 56, 78),
-        RGB(56, 189, 248), RGB(99, 102, 241), RGB(168, 85, 247), RGB(236, 72, 153)
-    };
-    CHOOSECOLORW cc{};
-    cc.lStructSize = sizeof(CHOOSECOLORW);
-    cc.hwndOwner = owner;
-    cc.lpCustColors = customColors;
-    cc.rgbResult = inOutColor;
-    cc.Flags = CC_FULLOPEN | CC_RGBINIT;
-    if (ChooseColorW(&cc)) {
-        inOutColor = cc.rgbResult;
-        return true;
-    }
-    return false;
-}
-
-constexpr float kShaderRowH = 42.0f;
-constexpr float kShaderRowGap = 6.0f;
+constexpr float kCardW = 248.0f;
+constexpr float kCardH = 148.0f;
+constexpr float kCardGap = 14.0f;
 
 void EnableModernWindowChrome(HWND hwnd) {
     HMODULE dwm = LoadLibraryW(L"dwmapi.dll");
@@ -107,15 +105,38 @@ void EnableModernWindowChrome(HWND hwnd) {
         }
         DWORD cornerPref = 2; // DWMWCP_ROUND
         fn(hwnd, 33, &cornerPref, sizeof(cornerPref));
-        // Match airy slate-indigo top background (#1A233A)
-        COLORREF captionCol = RGB(26, 35, 58);
+        COLORREF captionCol = RGB(20, 21, 24); // Matches #141518 graphite canvas
         fn(hwnd, 35, &captionCol, sizeof(captionCol));
     }
     FreeLibrary(dwm);
 }
 
-std::wstring FormatShaderName(const std::filesystem::path& path) {
+bool PickCustomColorDialog(HWND owner, COLORREF& inOutColor) {
+    static COLORREF customColors[16] = {
+        RGB(29, 46, 94), RGB(76, 45, 140), RGB(22, 101, 138), RGB(34, 184, 207),
+        RGB(184, 59, 94), RGB(240, 138, 93), RGB(116, 192, 252), RGB(248, 187, 208),
+        RGB(255, 216, 168), RGB(150, 242, 215), RGB(208, 191, 255), RGB(233, 236, 239),
+        RGB(59, 130, 246), RGB(99, 102, 241), RGB(168, 85, 247), RGB(236, 72, 153)
+    };
+    CHOOSECOLORW cc{};
+    cc.lStructSize = sizeof(CHOOSECOLORW);
+    cc.hwndOwner = owner;
+    cc.lpCustColors = customColors;
+    cc.rgbResult = inOutColor;
+    cc.Flags = CC_FULLOPEN | CC_RGBINIT;
+    if (ChooseColorW(&cc)) {
+        inOutColor = cc.rgbResult;
+        return true;
+    }
+    return false;
+}
+
+std::wstring FormatFriendlyShaderName(const std::filesystem::path& path) {
     std::wstring stem = path.stem().wstring();
+    // Strip leading numeric prefix like "06_" for cleaner gallery titles
+    if (stem.size() > 3 && std::iswdigit(stem[0]) && std::iswdigit(stem[1]) && stem[2] == L'_') {
+        stem = stem.substr(3);
+    }
     bool capNext = true;
     for (wchar_t& ch : stem) {
         if (ch == L'_' || ch == L'-') {
@@ -143,7 +164,7 @@ void GetShaderTag(const std::filesystem::path& path, const wchar_t*& outText, ui
 
     if (lower.find(L"photo") != std::wstring::npos) {
         outText = L"PHOTO";
-        outHex = 0x38BDF8;
+        outHex = 0x60A5FA;
     } else if (lower.find(L"audio") != std::wstring::npos) {
         outText = L"AUDIO";
         outHex = 0xC084FC;
@@ -154,8 +175,8 @@ void GetShaderTag(const std::filesystem::path& path, const wchar_t*& outText, ui
         outText = L"STUDIO";
         outHex = 0xFBBF24;
     } else {
-        outText = L"FX";
-        outHex = 0xCBD5E1;
+        outText = L"SHADER";
+        outHex = 0xD1D5DB;
     }
 }
 
@@ -203,13 +224,18 @@ bool ControlPanel::InitDirect2D() {
         return false;
     }
 
-    // Request Poppins (automatically falls back gracefully to Segoe UI if Poppins is not installed)
     auto makeFmt = [&](float size, DWRITE_FONT_WEIGHT weight, DWRITE_TEXT_ALIGNMENT align,
                        Microsoft::WRL::ComPtr<IDWriteTextFormat>& out) {
         dwriteFactory_->CreateTextFormat(
-            L"Poppins", nullptr, weight, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL,
+            L"Segoe UI Variable", nullptr, weight, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL,
             size, L"tr-TR", &out
         );
+        if (!out) {
+            dwriteFactory_->CreateTextFormat(
+                L"Segoe UI", nullptr, weight, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL,
+                size, L"tr-TR", &out
+            );
+        }
         if (out) {
             out->SetTextAlignment(align);
             out->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
@@ -217,14 +243,14 @@ bool ControlPanel::InitDirect2D() {
         }
     };
 
-    makeFmt(21.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_TEXT_ALIGNMENT_LEADING,  fmtHeader_);
-    makeFmt(12.0f, DWRITE_FONT_WEIGHT_NORMAL,    DWRITE_TEXT_ALIGNMENT_LEADING,  fmtSubtitle_);
-    makeFmt(11.0f, DWRITE_FONT_WEIGHT_BOLD,      DWRITE_TEXT_ALIGNMENT_LEADING,  fmtSection_);
-    makeFmt(13.5f, DWRITE_FONT_WEIGHT_NORMAL,    DWRITE_TEXT_ALIGNMENT_LEADING,  fmtRegular_);
-    makeFmt(13.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_TEXT_ALIGNMENT_CENTER,   fmtRegularBold_);
-    makeFmt(12.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_TEXT_ALIGNMENT_CENTER,   fmtSmall_);
-    makeFmt(10.0f, DWRITE_FONT_WEIGHT_BOLD,      DWRITE_TEXT_ALIGNMENT_CENTER,   fmtBadge_);
-    makeFmt(12.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_TEXT_ALIGNMENT_TRAILING, fmtValue_);
+    makeFmt(16.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_TEXT_ALIGNMENT_LEADING,  fmtBrand_);
+    makeFmt(11.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_TEXT_ALIGNMENT_LEADING,  fmtSection_);
+    makeFmt(13.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_TEXT_ALIGNMENT_LEADING,  fmtCardTitle_);
+    makeFmt(12.5f, DWRITE_FONT_WEIGHT_NORMAL,    DWRITE_TEXT_ALIGNMENT_LEADING,  fmtRegular_);
+    makeFmt(12.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_TEXT_ALIGNMENT_CENTER,   fmtBtn_);
+    makeFmt(11.5f, DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_TEXT_ALIGNMENT_CENTER,   fmtSmall_);
+    makeFmt(9.5f,  DWRITE_FONT_WEIGHT_BOLD,      DWRITE_TEXT_ALIGNMENT_CENTER,   fmtBadge_);
+    makeFmt(12.0f, DWRITE_FONT_WEIGHT_SEMI_BOLD, DWRITE_TEXT_ALIGNMENT_TRAILING, fmtValue_);
     return true;
 }
 
@@ -254,74 +280,62 @@ bool ControlPanel::EnsureRenderTarget() {
     rt_->SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_CLEARTYPE);
     rt_->CreateSolidColorBrush(Hex(0xFFFFFF), &solidBrush_);
 
-    // Soft, airy modern slate-indigo diagonal canvas gradient (lighter, not pitch black)
-    {
-        D2D1_GRADIENT_STOP bgStops[3] = {
-            { 0.0f, Hex(0x1A233A) },
-            { 0.52f, Hex(0x212B48) },
-            { 1.0f, Hex(0x2B254D) }
-        };
-        Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> col;
-        if (SUCCEEDED(rt_->CreateGradientStopCollection(bgStops, 3, &col))) {
-            rt_->CreateLinearGradientBrush(
-                D2D1::LinearGradientBrushProperties(
-                    D2D1::Point2F(0, 0),
-                    D2D1::Point2F(static_cast<float>(kClientW), static_cast<float>(kClientH))
-                ),
-                col.Get(),
-                &bgGradBrush_
-            );
-        }
-    }
-
-    // Cyan -> Indigo -> Violet gradient for sliders
-    {
-        D2D1_GRADIENT_STOP stops[3] = {
-            { 0.0f, Hex(0x38BDF8) },
-            { 0.55f, Hex(0x6366F1) },
-            { 1.0f, Hex(0xA855F7) }
-        };
-        Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> stopCol;
-        if (SUCCEEDED(rt_->CreateGradientStopCollection(stops, 3, &stopCol))) {
-            rt_->CreateLinearGradientBrush(
-                D2D1::LinearGradientBrushProperties(D2D1::Point2F(0, 0), D2D1::Point2F(300, 0)),
-                stopCol.Get(),
-                &accentGradBrush_
-            );
-        }
-    }
-
-    // Primary button blue-indigo gradient
-    {
-        D2D1_GRADIENT_STOP btnStops[2] = {
-            { 0.0f, Hex(0x3B82F6) },
-            { 1.0f, Hex(0x6366F1) }
-        };
-        Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> btnStopCol;
-        if (SUCCEEDED(rt_->CreateGradientStopCollection(btnStops, 2, &btnStopCol))) {
-            rt_->CreateLinearGradientBrush(
-                D2D1::LinearGradientBrushProperties(D2D1::Point2F(0, 0), D2D1::Point2F(160, 36)),
-                btnStopCol.Get(),
-                &primaryBtnGradBrush_
-            );
-        }
-    }
-
-    loadedThumbPath_.clear();
-    ReloadPhotoThumbnail();
     ReloadGalleryThumbnails();
     return true;
 }
 
 void ControlPanel::DiscardRenderTarget() {
+    shaderThumbCache_.clear();
     galleryThumbs_.clear();
-    photoThumbBitmap_.Reset();
-    primaryBtnGradBrush_.Reset();
-    accentGradBrush_.Reset();
-    bgGradBrush_.Reset();
     solidBrush_.Reset();
     rt_.Reset();
-    loadedThumbPath_.clear();
+}
+
+void ControlPanel::InvalidatePhotoShaderThumbnails() {
+    for (auto it = shaderThumbCache_.begin(); it != shaderThumbCache_.end(); ) {
+        if (IsPhotoShader(it->first)) {
+            it = shaderThumbCache_.erase(it);
+        } else {
+            ++it;
+        }
+    }
+    if (hwnd_ && IsVisible()) {
+        InvalidateRect(hwnd_, nullptr, FALSE);
+    }
+}
+
+ID2D1Bitmap* ControlPanel::GetOrCreateShaderThumb(const std::filesystem::path& shaderPath) {
+    if (!rt_) return nullptr;
+    const std::wstring key = shaderPath.filename().wstring();
+    auto it = shaderThumbCache_.find(key);
+    if (it != shaderThumbCache_.end()) {
+        return it->second.Get();
+    }
+
+    if (!callbacks_.renderShaderThumbnail) {
+        return nullptr;
+    }
+
+    constexpr UINT kTW = 248;
+    constexpr UINT kTH = 148;
+    std::vector<uint8_t> bgra;
+    if (!callbacks_.renderShaderThumbnail(shaderPath, kTW, kTH, bgra) || bgra.size() < kTW * kTH * 4) {
+        shaderThumbCache_[key] = nullptr;
+        return nullptr;
+    }
+
+    D2D1_BITMAP_PROPERTIES props = D2D1::BitmapProperties(
+        D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE),
+        96.0f, 96.0f
+    );
+    Microsoft::WRL::ComPtr<ID2D1Bitmap> bmp;
+    if (SUCCEEDED(rt_->CreateBitmap(D2D1::SizeU(kTW, kTH), bgra.data(), kTW * 4, props, &bmp))) {
+        shaderThumbCache_[key] = bmp;
+        return bmp.Get();
+    }
+
+    shaderThumbCache_[key] = nullptr;
+    return nullptr;
 }
 
 Microsoft::WRL::ComPtr<ID2D1Bitmap> ControlPanel::LoadD2DBitmapFromFile(
@@ -346,7 +360,6 @@ Microsoft::WRL::ComPtr<ID2D1Bitmap> ControlPanel::LoadD2DBitmapFromFile(
         if (SUCCEEDED(hr)) {
             hr = decoder->GetFrame(0, &frame);
         }
-
         UINT w = 0, h = 0;
         if (SUCCEEDED(hr)) {
             hr = frame->GetSize(&w, &h);
@@ -381,19 +394,10 @@ Microsoft::WRL::ComPtr<ID2D1Bitmap> ControlPanel::LoadD2DBitmapFromFile(
     return outBmp;
 }
 
-void ControlPanel::ReloadPhotoThumbnail() {
-    if (!rt_ || !callbacks_.getActivePhotoPath) return;
-    const auto path = callbacks_.getActivePhotoPath();
-    if (path == loadedThumbPath_) return;
-    loadedThumbPath_ = path;
-    photoThumbBitmap_ = LoadD2DBitmapFromFile(path, 720);
-}
-
 void ControlPanel::ReloadGalleryThumbnails() {
     if (!rt_ || !callbacks_.getPresetWallpapers) return;
     const auto presets = callbacks_.getPresetWallpapers();
 
-    // Avoid reloading if list matches
     if (presets.size() == galleryThumbs_.size()) {
         bool same = true;
         for (size_t i = 0; i < presets.size(); ++i) {
@@ -407,19 +411,18 @@ void ControlPanel::ReloadGalleryThumbnails() {
 
     galleryThumbs_.clear();
     const size_t maxCount = std::min<size_t>(presets.size(), 5);
-    const float stripLeft = cardPhoto_.left + 16.0f;
-    const float stripRight = cardPhoto_.right - 16.0f;
-    const float stripTop = photoPreviewRect_.bottom + 12.0f;
-    const float stripBot = cardPhoto_.bottom - 12.0f;
+    const float startX = photoStripRect_.left + 12.0f;
+    const float topY = photoStripRect_.top + 12.0f;
+    const float botY = photoStripRect_.bottom - 12.0f;
+    const float thumbW = 94.0f;
     const float gap = 10.0f;
-    const float thumbW = (stripRight - stripLeft - gap * 4.0f) / 5.0f;
 
     for (size_t i = 0; i < maxCount; ++i) {
         GalleryThumb gt;
         gt.path = presets[i];
-        const float x = stripLeft + static_cast<float>(i) * (thumbW + gap);
-        gt.rect = D2D1::RectF(x, stripTop, x + thumbW, stripBot);
-        gt.bitmap = LoadD2DBitmapFromFile(presets[i], 220);
+        const float x = startX + static_cast<float>(i) * (thumbW + gap);
+        gt.rect = D2D1::RectF(x, topY, x + thumbW, botY);
+        gt.bitmap = LoadD2DBitmapFromFile(presets[i], 200);
         galleryThumbs_.push_back(std::move(gt));
     }
 }
@@ -462,10 +465,10 @@ bool ControlPanel::Create(HINSTANCE hInstance, ControlPanelCallbacks callbacks) 
     hwnd_ = CreateWindowExW(
         0,
         kWindowClassName,
-        L"LIVEDESK PLUS v1.1",
+        L"LIVEDESK PLUS v1.2",
         style,
         (screenW - winW) / 2,
-        (screenH - winH) / 2,
+        std::max(0, (screenH - winH) / 2),
         winW,
         winH,
         nullptr,
@@ -487,110 +490,117 @@ bool ControlPanel::Create(HINSTANCE hInstance, ControlPanelCallbacks callbacks) 
 }
 
 void ControlPanel::BuildLayout() {
-    cardLeft_   = D2D1::RectF(22.0f, 78.0f, 382.0f, 742.0f);
-    cardPhoto_  = D2D1::RectF(402.0f, 78.0f, 1198.0f, 306.0f);
-    photoPreviewRect_ = D2D1::RectF(cardPhoto_.left + 14.0f, cardPhoto_.top + 14.0f, cardPhoto_.right - 14.0f, cardPhoto_.top + 140.0f);
-    cardParams_ = D2D1::RectF(402.0f, 324.0f, 1198.0f, 742.0f);
-    listViewport_ = D2D1::RectF(cardLeft_.left + 14.0f, cardLeft_.top + 84.0f, cardLeft_.right - 14.0f, cardLeft_.bottom - 68.0f);
+    // Master-Detail Pro Layout:
+    // Top bar: y = 0..54 | Footer: y = 758..790
+    // Left Gallery Pane: x = 0..836 | Right Inspector Sidebar: x = 836..1240
+    photoStripRect_ = D2D1::RectF(20.0f, 68.0f, 816.0f, 146.0f);
+    gridViewport_   = D2D1::RectF(20.0f, 204.0f, 816.0f, 748.0f);
+    inspectorRect_  = D2D1::RectF(836.0f, 54.0f, static_cast<float>(kClientW), 758.0f);
 
     buttons_.clear();
 
-    // Top Header Controls
-    buttons_.push_back({ ButtonId::LangToggle,      D2D1::RectF(616.0f, 22.0f, 696.0f, 52.0f), false, false, false, true });
-    buttons_.push_back({ ButtonId::AutoStartToggle, D2D1::RectF(706.0f, 22.0f, 916.0f, 52.0f), false, false, false, true });
-    buttons_.push_back({ ButtonId::ExitApp,         D2D1::RectF(1120.0f, 22.0f, 1198.0f, 52.0f), false, true,  false, true });
+    // --- TOP TOOLBAR (54px) ---
+    buttons_.push_back({ ButtonId::LangToggle,      D2D1::RectF(696.0f, 13.0f, 770.0f, 41.0f), false, true,  true });
+    buttons_.push_back({ ButtonId::AutoStartToggle, D2D1::RectF(778.0f, 13.0f, 976.0f, 41.0f), false, true,  true });
+    buttons_.push_back({ ButtonId::ExitApp,         D2D1::RectF(1148.0f, 13.0f, 1220.0f, 41.0f), false, true, true });
 
-    // Left sidebar filter tabs
-    const float tabY1 = cardLeft_.top + 44.0f;
-    const float tabY2 = cardLeft_.top + 72.0f;
-    buttons_.push_back({ ButtonId::TabAll,     D2D1::RectF(cardLeft_.left + 14.0f,  tabY1, cardLeft_.left + 120.0f, tabY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::TabPhoto,   D2D1::RectF(cardLeft_.left + 126.0f, tabY1, cardLeft_.left + 236.0f, tabY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::TabShaders, D2D1::RectF(cardLeft_.left + 242.0f, tabY1, cardLeft_.right - 14.0f, tabY2), false, false, false, true });
+    // --- PHOTO STRIP RIGHT CONTROLS ---
+    buttons_.push_back({ ButtonId::SelectPhoto,      D2D1::RectF(photoStripRect_.right - 266.0f, photoStripRect_.top + 12.0f, photoStripRect_.right - 134.0f, photoStripRect_.top + 38.0f), true,  false, true });
+    buttons_.push_back({ ButtonId::DesktopWallpaper, D2D1::RectF(photoStripRect_.right - 126.0f, photoStripRect_.top + 12.0f, photoStripRect_.right - 12.0f,  photoStripRect_.top + 38.0f), false, false, true });
+    buttons_.push_back({ ButtonId::SlideshowCycle,   D2D1::RectF(photoStripRect_.right - 266.0f, photoStripRect_.top + 44.0f, photoStripRect_.right - 12.0f,  photoStripRect_.top + 68.0f), false, true,  true });
 
-    // Left sidebar bottom actions
-    const float actY1 = cardLeft_.bottom - 52.0f;
-    const float actY2 = cardLeft_.bottom - 14.0f;
-    buttons_.push_back({ ButtonId::NewShader,  D2D1::RectF(cardLeft_.left + 14.0f,  actY1, cardLeft_.left + 198.0f, actY2), true,  false, false, false });
-    buttons_.push_back({ ButtonId::EditShader, D2D1::RectF(cardLeft_.left + 206.0f, actY1, cardLeft_.right - 14.0f, actY2), false, false, false, false });
+    // --- GALLERY FILTER & CUSTOM SHADER BAR (y = 160..192) ---
+    buttons_.push_back({ ButtonId::TabAll,     D2D1::RectF(20.0f,  160.0f, 102.0f, 190.0f), false, true, true });
+    buttons_.push_back({ ButtonId::TabPhoto,   D2D1::RectF(108.0f, 160.0f, 200.0f, 190.0f), false, true, true });
+    buttons_.push_back({ ButtonId::TabShaders, D2D1::RectF(206.0f, 160.0f, 302.0f, 190.0f), false, true, true });
 
-    // Photo preview floating buttons (top-right: Slideshow; bottom-right: Select Photo & Desktop WP)
-    buttons_.push_back({ ButtonId::SlideshowCycle,   D2D1::RectF(photoPreviewRect_.right - 166.0f, photoPreviewRect_.top + 10.0f, photoPreviewRect_.right - 12.0f, photoPreviewRect_.top + 38.0f), false, false, true, true });
-    const float phY1 = photoPreviewRect_.bottom - 44.0f;
-    const float phY2 = photoPreviewRect_.bottom - 12.0f;
-    buttons_.push_back({ ButtonId::SelectPhoto,      D2D1::RectF(photoPreviewRect_.right - 270.0f, phY1, photoPreviewRect_.right - 132.0f, phY2), true,  false, false, true });
-    buttons_.push_back({ ButtonId::DesktopWallpaper, D2D1::RectF(photoPreviewRect_.right - 124.0f, phY1, photoPreviewRect_.right - 12.0f,  phY2), false, false, true,  true });
+    buttons_.push_back({ ButtonId::NewShader,  D2D1::RectF(592.0f, 160.0f, 712.0f, 190.0f), true,  false, true });
+    buttons_.push_back({ ButtonId::EditShader, D2D1::RectF(720.0f, 160.0f, 816.0f, 190.0f), false, false, true });
 
-    // Right card preset pills
-    const float prY1 = cardParams_.top + 14.0f;
-    const float prY2 = cardParams_.top + 40.0f;
-    buttons_.push_back({ ButtonId::PresetDefault, D2D1::RectF(cardParams_.right - 270.0f, prY1, cardParams_.right - 180.0f, prY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::PresetCalm,    D2D1::RectF(cardParams_.right - 172.0f, prY1, cardParams_.right - 98.0f,  prY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::PresetNeon,    D2D1::RectF(cardParams_.right - 90.0f,  prY1, cardParams_.right - 18.0f,  prY2), false, false, false, true });
+    // --- RIGHT INSPECTOR SIDEBAR (x = 836..1240, pad 20) ---
+    const float ixL = inspectorRect_.left + 20.0f;
+    const float ixR = inspectorRect_.right - 20.0f;
 
-    // 2-Column x 4-Row Pro Slider Grid (extra spacious for 1220px width)
-    const float colW = 362.0f;
-    const float colGap = 32.0f;
-    const float startX = cardParams_.left + 20.0f;
-    const float startY = cardParams_.top + 56.0f;
+    // Presets row
+    buttons_.push_back({ ButtonId::PresetDefault, D2D1::RectF(ixR - 216.0f, 70.0f, ixR - 144.0f, 94.0f), false, true, true });
+    buttons_.push_back({ ButtonId::PresetCalm,    D2D1::RectF(ixR - 138.0f, 70.0f, ixR - 72.0f,  94.0f), false, true, true });
+    buttons_.push_back({ ButtonId::PresetNeon,    D2D1::RectF(ixR - 66.0f,  70.0f, ixR,          94.0f), false, true, true });
+
+    // 8 Clean Single-Column Minimal Sliders (y = 112..496)
     for (int i = 0; i < kNumSliders; ++i) {
-        const int col = i % 2;
-        const int row = i / 2;
-        const float x = startX + static_cast<float>(col) * (colW + colGap);
-        const float y = startY + static_cast<float>(row) * 58.0f;
-        sliderTracks_[i]   = D2D1::RectF(x, y + 24.0f, x + colW, y + 30.0f);
-        sliderHitRects_[i] = D2D1::RectF(x - 8.0f, y + 8.0f, x + colW + 8.0f, y + 44.0f);
+        const float y = 116.0f + static_cast<float>(i) * 47.0f;
+        sliderTracks_[i]   = D2D1::RectF(ixL, y + 22.0f, ixR, y + 26.0f);
+        sliderHitRects_[i] = D2D1::RectF(ixL - 6.0f, y + 8.0f, ixR + 6.0f, y + 38.0f);
     }
 
-    // Background Gradient Swatches (10 dark + bright/pastel presets) + Custom Color A/B + Color Shift Toggle
-    const float colorRowY1 = cardParams_.bottom - 108.0f;
-    const float colorRowY2 = cardParams_.bottom - 78.0f;
-    const float swStartX = cardParams_.left + 132.0f;
+    // Background Gradient Swatches (10 crisp 24x24 swatches in 1 clean row) + Color 1 / Color 2 / Color Shift
+    const float swY = 528.0f;
     for (int i = 0; i < kNumBgSwatches; ++i) {
-        const float sx = swStartX + static_cast<float>(i) * 30.0f;
-        bgSwatchRects_[i] = D2D1::RectF(sx, colorRowY1 + 3.0f, sx + 24.0f, colorRowY2 - 3.0f);
+        const float sx = ixL + static_cast<float>(i) * 36.8f;
+        bgSwatchRects_[i] = D2D1::RectF(sx, swY, sx + 28.0f, swY + 22.0f);
     }
-    buttons_.push_back({ ButtonId::PickBgColorA,     D2D1::RectF(swStartX + 308.0f, colorRowY1, swStartX + 372.0f, colorRowY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::PickBgColorB,     D2D1::RectF(swStartX + 378.0f, colorRowY1, swStartX + 442.0f, colorRowY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::ColorShiftToggle, D2D1::RectF(cardParams_.right - 196.0f, colorRowY1, cardParams_.right - 20.0f, colorRowY2), false, false, false, true });
+    buttons_.push_back({ ButtonId::PickBgColorA,     D2D1::RectF(ixL,         558.0f, ixL + 84.0f,  584.0f), false, false, true });
+    buttons_.push_back({ ButtonId::PickBgColorB,     D2D1::RectF(ixL + 90.0f, 558.0f, ixL + 174.0f, 584.0f), false, false, true });
+    buttons_.push_back({ ButtonId::ColorShiftToggle, D2D1::RectF(ixL + 182.0f, 558.0f, ixR,         584.0f), false, true,  true });
 
-    // Bottom Dock inside cardParams_ (FPS | Clock Widget | Pause & Reload)
-    const float dockY1 = cardParams_.bottom - 50.0f;
-    const float dockY2 = cardParams_.bottom - 14.0f;
-    buttons_.push_back({ ButtonId::Fps30,         D2D1::RectF(cardParams_.left + 20.0f,   dockY1, cardParams_.left + 90.0f,   dockY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::Fps60,         D2D1::RectF(cardParams_.left + 96.0f,   dockY1, cardParams_.left + 166.0f,  dockY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::FpsVSync,      D2D1::RectF(cardParams_.left + 172.0f,  dockY1, cardParams_.left + 242.0f,  dockY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::ClockToggle,   D2D1::RectF(cardParams_.left + 266.0f,  dockY1, cardParams_.left + 402.0f,  dockY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::ClockPosCycle, D2D1::RectF(cardParams_.left + 408.0f,  dockY1, cardParams_.left + 542.0f,  dockY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::PauseResume,   D2D1::RectF(cardParams_.right - 210.0f, dockY1, cardParams_.right - 114.0f, dockY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::Reload,        D2D1::RectF(cardParams_.right - 106.0f, dockY1, cardParams_.right - 20.0f,  dockY2), false, false, false, true });
+    // Desktop & Performance Section (y = 612..744)
+    const float fpsW = (ixR - ixL - 12.0f) / 3.0f;
+    buttons_.push_back({ ButtonId::Fps30,         D2D1::RectF(ixL,                    622.0f, ixL + fpsW,                 650.0f), false, true, true });
+    buttons_.push_back({ ButtonId::Fps60,         D2D1::RectF(ixL + fpsW + 6.0f,      622.0f, ixL + fpsW * 2.0f + 6.0f,   650.0f), false, true, true });
+    buttons_.push_back({ ButtonId::FpsVSync,      D2D1::RectF(ixL + fpsW * 2.0f + 12.0f, 622.0f, ixR,                     650.0f), false, true, true });
 
-    // Bottom footer clickable website link rect
-    websiteLinkRect_ = D2D1::RectF(1036.0f, 752.0f, 1198.0f, 778.0f);
+    const float halfW = (ixR - ixL - 8.0f) * 0.5f;
+    buttons_.push_back({ ButtonId::ClockToggle,   D2D1::RectF(ixL,                658.0f, ixL + halfW, 686.0f), false, true, true });
+    buttons_.push_back({ ButtonId::ClockPosCycle, D2D1::RectF(ixL + halfW + 8.0f, 658.0f, ixR,         686.0f), false, true, true });
+
+    buttons_.push_back({ ButtonId::PauseResume,   D2D1::RectF(ixL,                694.0f, ixL + halfW, 724.0f), false, false, true });
+    buttons_.push_back({ ButtonId::Reload,        D2D1::RectF(ixL + halfW + 8.0f, 694.0f, ixR,         724.0f), false, false, true });
+
+    // Footer clickable website link
+    websiteLinkRect_ = D2D1::RectF(1062.0f, 760.0f, 1220.0f, 786.0f);
+}
+
+D2D1_RECT_F ControlPanel::GetShaderCardRect(int index) const {
+    const int col = index % kGridCols;
+    const int row = index / kGridCols;
+    const float x = gridViewport_.left + static_cast<float>(col) * (kCardW + kCardGap);
+    const float y = gridViewport_.top + static_cast<float>(row) * (kCardH + kCardGap) - scrollOffset_;
+    return D2D1::RectF(x, y, x + kCardW, y + kCardH);
+}
+
+int ControlPanel::HitTestShaderCard(float x, float y) const {
+    if (!PtInRectF(gridViewport_, x, y)) return -1;
+    for (size_t i = 0; i < filteredShaders_.size(); ++i) {
+        if (PtInRectF(GetShaderCardRect(static_cast<int>(i)), x, y)) {
+            return static_cast<int>(i);
+        }
+    }
+    return -1;
 }
 
 const wchar_t* ControlPanel::ButtonLabel(ButtonId id, bool paused, bool autoStart) const {
     const bool tr = (lang_ == Language::TR);
     switch (id) {
-        case ButtonId::LangToggle:       return tr ? L"TR  |  EN" : L"EN  |  TR";
-        case ButtonId::AutoStartToggle:  return tr ? (autoStart ? L"Ba\u015Flang\u0131\u00E7ta A\u00E7: A\u00C7IK" : L"Ba\u015Flang\u0131\u00E7ta A\u00E7: KAPALI")
-                                                   : (autoStart ? L"Start with Windows: ON" : L"Start with Windows: OFF");
+        case ButtonId::LangToggle:       return tr ? L"TR / EN" : L"EN / TR";
+        case ButtonId::AutoStartToggle:  return tr ? (autoStart ? L"Ba\u015Flang\u0131\u00E7ta A\u00E7: A\u00E7\u0131k" : L"Ba\u015Flang\u0131\u00E7ta A\u00E7: Kapal\u0131")
+                                                   : (autoStart ? L"Start with Windows: On" : L"Start with Windows: Off");
         case ButtonId::TabAll:           return tr ? L"T\u00FCm\u00FC" : L"All";
         case ButtonId::TabPhoto:         return tr ? L"Foto\u011Fraf" : L"Photo";
-        case ButtonId::TabShaders:       return L"Shaders";
-        case ButtonId::NewShader:        return tr ? L"+ Yeni Efekt" : L"+ New Custom";
+        case ButtonId::TabShaders:       return tr ? L"Efektler" : L"Shaders";
+        case ButtonId::NewShader:        return tr ? L"+ Yeni Efekt" : L"+ New Shader";
         case ButtonId::EditShader:       return tr ? L"HLSL D\u00FCzenle" : L"Edit HLSL";
         case ButtonId::SelectPhoto:      return tr ? L"Foto\u011Fraf Se\u00E7..." : L"Select Photo...";
         case ButtonId::DesktopWallpaper: return tr ? L"Masa\u00FCst\u00FC" : L"Desktop WP";
         case ButtonId::SlideshowCycle: {
             const int mins = callbacks_.getSlideshowMinutes ? callbacks_.getSlideshowMinutes() : 0;
-            if (mins <= 0) return tr ? L"Slayt: Kapal\u0131" : L"Slideshow: Off";
-            if (mins == 1) return tr ? L"Slayt: 1 dk" : L"Slideshow: 1m";
-            if (mins == 5) return tr ? L"Slayt: 5 dk" : L"Slideshow: 5m";
-            return tr ? L"Slayt: 15 dk" : L"Slideshow: 15m";
+            if (mins <= 0) return tr ? L"Slayt G\u00F6sterisi: Kapal\u0131" : L"Slideshow: Off";
+            if (mins == 1) return tr ? L"Slayt G\u00F6sterisi: 1 dk" : L"Slideshow: Every 1m";
+            if (mins == 5) return tr ? L"Slayt G\u00F6sterisi: 5 dk" : L"Slideshow: Every 5m";
+            return tr ? L"Slayt G\u00F6sterisi: 15 dk" : L"Slideshow: Every 15m";
         }
         case ButtonId::ClockToggle: {
             const bool clk = callbacks_.isClockEnabled ? callbacks_.isClockEnabled() : false;
-            return tr ? (clk ? L"Saat: A\u00C7IK" : L"Saat: KAPALI") : (clk ? L"Clock: ON" : L"Clock: OFF");
+            return tr ? (clk ? L"Saat Widget: A\u00E7\u0131k" : L"Saat Widget: Kapal\u0131") : (clk ? L"Clock Widget: On" : L"Clock Widget: Off");
         }
         case ButtonId::ClockPosCycle: {
             const int pos = callbacks_.getClockPosition ? callbacks_.getClockPosition() : 0;
@@ -601,11 +611,11 @@ const wchar_t* ControlPanel::ButtonLabel(ButtonId id, bool paused, bool autoStar
         }
         case ButtonId::PresetDefault:    return tr ? L"Varsay\u0131lan" : L"Default";
         case ButtonId::PresetCalm:       return tr ? L"Sakin" : L"Calm";
-        case ButtonId::PresetNeon:       return L"Neon";
+        case ButtonId::PresetNeon:       return tr ? L"Canl\u0131" : L"Vivid";
         case ButtonId::PickBgColorA:     return tr ? L"Renk 1" : L"Color 1";
         case ButtonId::PickBgColorB:     return tr ? L"Renk 2" : L"Color 2";
-        case ButtonId::ColorShiftToggle: return tr ? (params_.colorShiftEnabled ? L"Renk Kayd\u0131rma: A\u00C7IK" : L"Renk Kayd\u0131rma: KAPALI")
-                                                   : (params_.colorShiftEnabled ? L"Color Shift: ON" : L"Color Shift: OFF");
+        case ButtonId::ColorShiftToggle: return tr ? (params_.colorShiftEnabled ? L"Renk Kayd\u0131rma: A\u00E7\u0131k" : L"Renk Kayd\u0131rma: Kapal\u0131")
+                                                   : (params_.colorShiftEnabled ? L"Color Shift: On" : L"Color Shift: Off");
         case ButtonId::Fps30:            return L"30 FPS";
         case ButtonId::Fps60:            return L"60 FPS";
         case ButtonId::FpsVSync:         return L"VSync";
@@ -632,8 +642,9 @@ void ControlPanel::RebuildFilteredShaders() {
         }
     }
 
-    const float contentH = static_cast<float>(filteredShaders_.size()) * (kShaderRowH + kShaderRowGap);
-    const float viewH = listViewport_.bottom - listViewport_.top;
+    const int rows = (static_cast<int>(filteredShaders_.size()) + kGridCols - 1) / kGridCols;
+    const float contentH = static_cast<float>(rows) * (kCardH + kCardGap);
+    const float viewH = gridViewport_.bottom - gridViewport_.top;
     maxScroll_ = std::max(0.0f, contentH - viewH);
     scrollOffset_ = std::clamp(scrollOffset_, 0.0f, maxScroll_);
 }
@@ -654,7 +665,14 @@ void ControlPanel::RefreshState() {
         lang_ = callbacks_.isTurkishLanguage() ? Language::TR : Language::EN;
     }
 
-    ReloadPhotoThumbnail();
+    if (callbacks_.getActivePhotoPath) {
+        const auto curPhoto = callbacks_.getActivePhotoPath();
+        if (curPhoto != lastThumbPhotoPath_) {
+            lastThumbPhotoPath_ = curPhoto;
+            InvalidatePhotoShaderThumbnails();
+        }
+    }
+
     ReloadGalleryThumbnails();
 
     if (hwnd_) {
@@ -701,36 +719,8 @@ void ControlPanel::Paint() {
 
     rt_->BeginDraw();
 
-    // 1. Airy Modern Slate-Indigo Gradient Canvas + Soft Luminous Ambient Glows
-    const D2D1_RECT_F fullRc = D2D1::RectF(0, 0, static_cast<float>(kClientW), static_cast<float>(kClientH));
-    if (bgGradBrush_) {
-        rt_->FillRectangle(fullRc, bgGradBrush_.Get());
-    } else {
-        rt_->Clear(Hex(0x1E2742));
-    }
-
-    {
-        D2D1_GRADIENT_STOP g1[2] = { { 0.0f, Hex(0x38BDF8, 0.16f) }, { 1.0f, Hex(0x1E2742, 0.0f) } };
-        Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> c1;
-        if (SUCCEEDED(rt_->CreateGradientStopCollection(g1, 2, &c1))) {
-            Microsoft::WRL::ComPtr<ID2D1RadialGradientBrush> r1;
-            if (SUCCEEDED(rt_->CreateRadialGradientBrush(
-                    D2D1::RadialGradientBrushProperties(D2D1::Point2F(200.0f, 30.0f), D2D1::Point2F(0, 0), 420.0f, 260.0f),
-                    c1.Get(), &r1))) {
-                rt_->FillRectangle(fullRc, r1.Get());
-            }
-        }
-        D2D1_GRADIENT_STOP g2[2] = { { 0.0f, Hex(0xA78BFA, 0.14f) }, { 1.0f, Hex(0x2B254D, 0.0f) } };
-        Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> c2;
-        if (SUCCEEDED(rt_->CreateGradientStopCollection(g2, 2, &c2))) {
-            Microsoft::WRL::ComPtr<ID2D1RadialGradientBrush> r2;
-            if (SUCCEEDED(rt_->CreateRadialGradientBrush(
-                    D2D1::RadialGradientBrushProperties(D2D1::Point2F(960.0f, 580.0f), D2D1::Point2F(0, 0), 440.0f, 300.0f),
-                    c2.Get(), &r2))) {
-                rt_->FillRectangle(fullRc, r2.Get());
-            }
-        }
-    }
+    // 1. Clean Neutral Matte Graphite Canvas
+    rt_->Clear(Hex(kColCanvas));
 
     auto fillRR = [&](D2D1_RECT_F rc, float r, D2D1_COLOR_F fill, D2D1_COLOR_F border, float borderW = 1.0f) {
         D2D1_ROUNDED_RECT rr = D2D1::RoundedRect(rc, r, r);
@@ -742,197 +732,162 @@ void ControlPanel::Paint() {
         }
     };
 
-    // 2. Top Header
-    {
-        D2D1_RECT_F logoRc = D2D1::RectF(22.0f, 18.0f, 58.0f, 54.0f);
-        fillRR(logoRc, 11.0f, Hex(0x233054), Hex(0x38BDF8, 0.65f), 1.3f);
-        accentGradBrush_->SetStartPoint(D2D1::Point2F(logoRc.left + 6.0f, logoRc.top + 18.0f));
-        accentGradBrush_->SetEndPoint(D2D1::Point2F(logoRc.right - 6.0f, logoRc.top + 18.0f));
-        rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(40.0f, 36.0f), 9.0f, 9.0f), accentGradBrush_.Get());
-        solidBrush_->SetColor(Hex(0xFFFFFF, 0.90f));
-        rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(43.0f, 33.0f), 3.0f, 3.0f), solidBrush_.Get());
-    }
+    // 2. Top Toolbar Surface + Hairline Divider
+    solidBrush_->SetColor(Hex(kColSurface));
+    rt_->FillRectangle(D2D1::RectF(0, 0, static_cast<float>(kClientW), 54.0f), solidBrush_.Get());
+    solidBrush_->SetColor(Hex(kColBorder));
+    rt_->DrawLine(D2D1::Point2F(0, 54.0f), D2D1::Point2F(static_cast<float>(kClientW), 54.0f), solidBrush_.Get(), 1.0f);
 
+    // Minimalist geometric brand mark
+    fillRR(D2D1::RectF(20.0f, 13.0f, 48.0f, 41.0f), 8.0f, Hex(kColAccent), Hex(0x60A5FA, 0.5f), 1.0f);
     solidBrush_->SetColor(Hex(0xFFFFFF));
-    rt_->DrawTextW(L"LIVEDESK PLUS", 13, fmtHeader_.Get(), D2D1::RectF(70.0f, 14.0f, 240.0f, 40.0f), solidBrush_.Get());
-    D2D1_RECT_F verRc = D2D1::RectF(236.0f, 18.0f, 282.0f, 37.0f);
-    fillRR(verRc, 9.0f, Hex(0x38BDF8, 0.18f), Hex(0x38BDF8, 0.55f), 1.0f);
-    solidBrush_->SetColor(Hex(0x7DD3FC));
-    rt_->DrawTextW(L"v1.1", 4, fmtBadge_.Get(), verRc, solidBrush_.Get());
-    const wchar_t* subTxt = tr ? L"DirectX 11 Ger\u00E7ek Zamanl\u0131 Shader & Foto\u011Fraf Motoru"
-                               : L"DirectX 11 Real-Time Shader & Photo Wallpaper Engine";
-    solidBrush_->SetColor(Hex(0xB8C7E0));
-    rt_->DrawTextW(subTxt, static_cast<UINT32>(wcslen(subTxt)), fmtSubtitle_.Get(), D2D1::RectF(70.0f, 40.0f, 580.0f, 58.0f), solidBrush_.Get());
+    rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(34.0f, 27.0f), 5.5f, 5.5f), solidBrush_.Get());
 
-    // Live Status Pill
+    solidBrush_->SetColor(Hex(kColText));
+    rt_->DrawTextW(L"LIVEDESK PLUS", 13, fmtBrand_.Get(), D2D1::RectF(58.0f, 12.0f, 200.0f, 42.0f), solidBrush_.Get());
+
+    D2D1_RECT_F verRc = D2D1::RectF(186.0f, 18.0f, 226.0f, 36.0f);
+    fillRR(verRc, 6.0f, Hex(kColControl), Hex(kColBorder), 1.0f);
+    solidBrush_->SetColor(Hex(kColTextSub));
+    rt_->DrawTextW(L"v1.2", 4, fmtBadge_.Get(), verRc, solidBrush_.Get());
+
+    // Live Status Pill in Toolbar
     const wchar_t* fpsTxt = (fps == FpsMode::Fps30) ? L"30 FPS" : (fps == FpsMode::Fps60 ? L"60 FPS" : L"VSYNC");
     wchar_t statusBuf[64] = {};
     if (paused) {
         wcscpy(statusBuf, tr ? L"DURAKLATILDI" : L"PAUSED");
     } else {
-        swprintf(statusBuf, ARRAYSIZE(statusBuf), tr ? L"CANLI  \u00B7  %ls" : L"LIVE  \u00B7  %ls", fpsTxt);
+        swprintf(statusBuf, ARRAYSIZE(statusBuf), tr ? L"AKT\u0130F  \u00B7  %ls" : L"ACTIVE  \u00B7  %ls", fpsTxt);
+    }
+    D2D1_RECT_F statusRc = D2D1::RectF(986.0f, 13.0f, 1138.0f, 41.0f);
+    fillRR(statusRc, 7.0f, Hex(kColCanvas), Hex(kColBorder), 1.0f);
+    solidBrush_->SetColor(Hex(paused ? kColAmber : kColGreen));
+    rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(statusRc.left + 14.0f, 27.0f), 3.8f, 3.8f), solidBrush_.Get());
+    solidBrush_->SetColor(Hex(kColText));
+    rt_->DrawTextW(statusBuf, static_cast<UINT32>(wcslen(statusBuf)), fmtBadge_.Get(),
+                   D2D1::RectF(statusRc.left + 20.0f, statusRc.top, statusRc.right - 6.0f, statusRc.bottom), solidBrush_.Get());
+
+    // 3. Right Inspector Sidebar Surface + Vertical Hairline
+    solidBrush_->SetColor(Hex(kColSurface));
+    rt_->FillRectangle(inspectorRect_, solidBrush_.Get());
+    solidBrush_->SetColor(Hex(kColBorder));
+    rt_->DrawLine(D2D1::Point2F(inspectorRect_.left, 54.0f), D2D1::Point2F(inspectorRect_.left, 758.0f), solidBrush_.Get(), 1.0f);
+
+    // 4. Compact Photo Strip (Top of Left Gallery)
+    fillRR(photoStripRect_, 10.0f, Hex(kColSurface), Hex(kColBorder), 1.0f);
+    for (size_t i = 0; i < galleryThumbs_.size(); ++i) {
+        const auto& gt = galleryThumbs_[i];
+        const bool isSelected = PathsEqual(gt.path, activePhotoPath);
+        const bool isHover = (static_cast<int>(i) == hoveredGalleryIdx_);
+
+        Microsoft::WRL::ComPtr<ID2D1RoundedRectangleGeometry> tClip;
+        if (SUCCEEDED(d2dFactory_->CreateRoundedRectangleGeometry(D2D1::RoundedRect(gt.rect, 7.0f, 7.0f), &tClip))) {
+            Microsoft::WRL::ComPtr<ID2D1Layer> tLayer;
+            if (SUCCEEDED(rt_->CreateLayer(&tLayer))) {
+                rt_->PushLayer(D2D1::LayerParameters(D2D1::InfiniteRect(), tClip.Get()), tLayer.Get());
+                if (gt.bitmap) {
+                    DrawBitmapCover(rt_.Get(), gt.bitmap.Get(), gt.rect, isSelected || isHover ? 1.0f : 0.85f);
+                } else {
+                    solidBrush_->SetColor(Hex(kColControl));
+                    rt_->FillRectangle(gt.rect, solidBrush_.Get());
+                }
+                rt_->PopLayer();
+            }
+        }
+        solidBrush_->SetColor(isSelected ? Hex(kColAccent) : (isHover ? Hex(0xFFFFFF, 0.55f) : Hex(0xFFFFFF, 0.10f)));
+        rt_->DrawRoundedRectangle(D2D1::RoundedRect(gt.rect, 7.0f, 7.0f), solidBrush_.Get(), isSelected ? 2.2f : 1.0f);
     }
 
-    D2D1_RECT_F statusRc = D2D1::RectF(928.0f, 22.0f, 1108.0f, 52.0f);
-    fillRR(statusRc, 15.0f, Hex(0x24304F, 0.92f), Hex(paused ? 0xFBBF24 : 0x34D399, 0.50f), 1.0f);
-    solidBrush_->SetColor(Hex(paused ? 0xFBBF24 : 0x34D399));
-    rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(statusRc.left + 18.0f, (statusRc.top + statusRc.bottom) * 0.5f), 4.2f, 4.2f), solidBrush_.Get());
-    solidBrush_->SetColor(Hex(paused ? 0xFDE68A : 0xF1F5F9));
-    rt_->DrawTextW(statusBuf, static_cast<UINT32>(wcslen(statusBuf)), fmtBadge_.Get(),
-                   D2D1::RectF(statusRc.left + 26.0f, statusRc.top, statusRc.right - 8.0f, statusRc.bottom), solidBrush_.Get());
-
-    // 3. Elevated Frosted Glass Cards (lighter slate-indigo)
-    fillRR(cardLeft_,   16.0f, Hex(0x232D47, 0.88f), Hex(0x41527A, 0.72f), 1.0f);
-    fillRR(cardPhoto_,  16.0f, Hex(0x232D47, 0.88f), Hex(0x41527A, 0.72f), 1.0f);
-    fillRR(cardParams_, 16.0f, Hex(0x232D47, 0.88f), Hex(0x41527A, 0.72f), 1.0f);
-
-    // --- LEFT CARD: SHADERS ---
-    const wchar_t* libHdr = tr ? L"EFEKT K\u00DCT\u00DCPHANES\u0130" : L"EFFECTS LIBRARY";
-    solidBrush_->SetColor(Hex(0xCBD5E1));
-    rt_->DrawTextW(libHdr, static_cast<UINT32>(wcslen(libHdr)), fmtSection_.Get(),
-                   D2D1::RectF(cardLeft_.left + 16.0f, cardLeft_.top + 13.0f, cardLeft_.right - 54.0f, cardLeft_.top + 35.0f), solidBrush_.Get());
-
-    wchar_t cntBuf[16] = {};
-    swprintf(cntBuf, ARRAYSIZE(cntBuf), L"%zu", filteredShaders_.size());
-    D2D1_RECT_F cntRc = D2D1::RectF(cardLeft_.right - 46.0f, cardLeft_.top + 14.0f, cardLeft_.right - 14.0f, cardLeft_.top + 34.0f);
-    fillRR(cntRc, 10.0f, Hex(0x2E3B5E), Hex(0x4A5E8E), 1.0f);
-    solidBrush_->SetColor(Hex(0x7DD3FC));
-    rt_->DrawTextW(cntBuf, static_cast<UINT32>(wcslen(cntBuf)), fmtBadge_.Get(), cntRc, solidBrush_.Get());
-
-    // Clipped Shader List
-    rt_->PushAxisAlignedClip(listViewport_, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
+    // 5. 3-Column Real GPU Visual Effect Card Grid
+    rt_->PushAxisAlignedClip(gridViewport_, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
     for (size_t i = 0; i < filteredShaders_.size(); ++i) {
         const int idx = static_cast<int>(i);
-        const float top = listViewport_.top + static_cast<float>(idx) * (kShaderRowH + kShaderRowGap) - scrollOffset_;
-        const float bot = top + kShaderRowH;
-        if (bot < listViewport_.top || top > listViewport_.bottom) continue;
+        D2D1_RECT_F cardRc = GetShaderCardRect(idx);
+        if (cardRc.bottom < gridViewport_.top || cardRc.top > gridViewport_.bottom) continue;
 
         const bool isActive = PathsEqual(filteredShaders_[i], activeShaderPath_);
         const bool isHover = (idx == hoveredShaderIdx_);
 
-        D2D1_RECT_F rowRc = D2D1::RectF(listViewport_.left, top, listViewport_.right - (maxScroll_ > 0.5f ? 10.0f : 0.0f), bot);
-        fillRR(rowRc, 11.0f,
-               isActive ? Hex(0x2D4270) : (isHover ? Hex(0x2F3C60) : Hex(0x283352)),
-               isActive ? Hex(0x38BDF8, 0.90f) : (isHover ? Hex(0x526799) : Hex(0x37466B)),
-               isActive ? 1.4f : 1.0f);
+        ID2D1Bitmap* thumb = GetOrCreateShaderThumb(filteredShaders_[i]);
 
-        if (isActive) {
-            D2D1_RECT_F barRc = D2D1::RectF(rowRc.left + 5.0f, rowRc.top + 9.0f, rowRc.left + 8.5f, rowRc.bottom - 9.0f);
-            fillRR(barRc, 2.0f, Hex(0x38BDF8), Hex(0x38BDF8, 0.0f), 0.0f);
-        }
+        Microsoft::WRL::ComPtr<ID2D1RoundedRectangleGeometry> cClip;
+        if (SUCCEEDED(d2dFactory_->CreateRoundedRectangleGeometry(D2D1::RoundedRect(cardRc, 10.0f, 10.0f), &cClip))) {
+            Microsoft::WRL::ComPtr<ID2D1Layer> cLayer;
+            if (SUCCEEDED(rt_->CreateLayer(&cLayer))) {
+                rt_->PushLayer(D2D1::LayerParameters(D2D1::InfiniteRect(), cClip.Get()), cLayer.Get());
 
-        const std::wstring dispName = FormatShaderName(filteredShaders_[i]);
-        solidBrush_->SetColor(isActive ? Hex(0xFFFFFF) : Hex(0xE8EEF8));
-        rt_->DrawTextW(dispName.c_str(), static_cast<UINT32>(dispName.size()), fmtRegular_.Get(),
-                       D2D1::RectF(rowRc.left + 16.0f, rowRc.top, rowRc.right - 72.0f, rowRc.bottom), solidBrush_.Get());
-
-        const wchar_t* tagTxt = nullptr;
-        uint32_t tagHex = 0xCBD5E1;
-        GetShaderTag(filteredShaders_[i], tagTxt, tagHex);
-        D2D1_RECT_F tagRc = D2D1::RectF(rowRc.right - 64.0f, rowRc.top + 11.0f, rowRc.right - 10.0f, rowRc.bottom - 11.0f);
-        fillRR(tagRc, 9.0f, Hex(tagHex, 0.18f), Hex(tagHex, 0.42f), 1.0f);
-        solidBrush_->SetColor(Hex(tagHex));
-        rt_->DrawTextW(tagTxt, static_cast<UINT32>(wcslen(tagTxt)), fmtBadge_.Get(), tagRc, solidBrush_.Get());
-    }
-
-    if (maxScroll_ > 0.5f) {
-        const float viewH = listViewport_.bottom - listViewport_.top;
-        const float totalH = viewH + maxScroll_;
-        const float thumbH = std::max(32.0f, (viewH * viewH) / totalH);
-        const float thumbTop = listViewport_.top + (scrollOffset_ / maxScroll_) * (viewH - thumbH);
-        fillRR(D2D1::RectF(listViewport_.right - 5.0f, thumbTop, listViewport_.right - 1.0f, thumbTop + thumbH),
-               2.0f, Hex(0x64748B, 0.9f), Hex(0x000000, 0.0f), 0.0f);
-    }
-    rt_->PopAxisAlignedClip();
-
-    // --- RIGHT TOP CARD: LIVE PHOTO PREVIEW + 5 BUILT-IN WALLPAPERS STRIP ---
-    {
-        Microsoft::WRL::ComPtr<ID2D1RoundedRectangleGeometry> clipGeom;
-        if (SUCCEEDED(d2dFactory_->CreateRoundedRectangleGeometry(D2D1::RoundedRect(photoPreviewRect_, 12.0f, 12.0f), &clipGeom))) {
-            Microsoft::WRL::ComPtr<ID2D1Layer> layer;
-            if (SUCCEEDED(rt_->CreateLayer(&layer))) {
-                rt_->PushLayer(D2D1::LayerParameters(D2D1::InfiniteRect(), clipGeom.Get()), layer.Get());
-
-                if (photoThumbBitmap_) {
-                    DrawBitmapCover(rt_.Get(), photoThumbBitmap_.Get(), photoPreviewRect_, 0.96f);
-                } else if (accentGradBrush_) {
-                    accentGradBrush_->SetStartPoint(D2D1::Point2F(photoPreviewRect_.left, photoPreviewRect_.top));
-                    accentGradBrush_->SetEndPoint(D2D1::Point2F(photoPreviewRect_.right, photoPreviewRect_.bottom));
-                    rt_->FillRectangle(photoPreviewRect_, accentGradBrush_.Get());
+                if (thumb) {
+                    DrawBitmapCover(rt_.Get(), thumb, cardRc, isActive || isHover ? 1.0f : 0.92f);
+                } else {
+                    solidBrush_->SetColor(Hex(kColControl));
+                    rt_->FillRectangle(cardRc, solidBrush_.Get());
                 }
 
-                // Soft bottom scrim
-                D2D1_GRADIENT_STOP scrimStops[2] = { { 0.0f, Hex(0x0F172A, 0.15f) }, { 1.0f, Hex(0x0F172A, 0.85f) } };
+                // Clean cinematic bottom gradient scrim for legible title
+                D2D1_GRADIENT_STOP scStops[2] = { { 0.0f, Hex(0x0B0C10, 0.0f) }, { 1.0f, Hex(0x0B0C10, 0.86f) } };
                 Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> scCol;
-                if (SUCCEEDED(rt_->CreateGradientStopCollection(scrimStops, 2, &scCol))) {
-                    Microsoft::WRL::ComPtr<ID2D1LinearGradientBrush> scBrush;
+                if (SUCCEEDED(rt_->CreateGradientStopCollection(scStops, 2, &scCol))) {
+                    Microsoft::WRL::ComPtr<ID2D1LinearGradientBrush> scBr;
                     if (SUCCEEDED(rt_->CreateLinearGradientBrush(
-                            D2D1::LinearGradientBrushProperties(D2D1::Point2F(0, photoPreviewRect_.top), D2D1::Point2F(0, photoPreviewRect_.bottom)),
-                            scCol.Get(), &scBrush))) {
-                        rt_->FillRectangle(photoPreviewRect_, scBrush.Get());
+                            D2D1::LinearGradientBrushProperties(D2D1::Point2F(0, cardRc.bottom - 58.0f), D2D1::Point2F(0, cardRc.bottom)),
+                            scCol.Get(), &scBr))) {
+                        rt_->FillRectangle(D2D1::RectF(cardRc.left, cardRc.bottom - 58.0f, cardRc.right, cardRc.bottom), scBr.Get());
                     }
                 }
                 rt_->PopLayer();
             }
         }
-        solidBrush_->SetColor(Hex(0xFFFFFF, 0.16f));
-        rt_->DrawRoundedRectangle(D2D1::RoundedRect(photoPreviewRect_, 12.0f, 12.0f), solidBrush_.Get(), 1.0f);
 
-        // Active Photo badge & details
-        const wchar_t* badgeTxt = tr ? L"AKT\u0130F FOTO\u011ERAF" : L"ACTIVE PHOTO";
-        D2D1_RECT_F badgeRc = D2D1::RectF(photoPreviewRect_.left + 12.0f, photoPreviewRect_.top + 10.0f, photoPreviewRect_.left + 132.0f, photoPreviewRect_.top + 32.0f);
-        fillRR(badgeRc, 11.0f, Hex(0x0F172A, 0.65f), Hex(0xFFFFFF, 0.22f), 1.0f);
-        solidBrush_->SetColor(Hex(0xF1F5F9));
-        rt_->DrawTextW(badgeTxt, static_cast<UINT32>(wcslen(badgeTxt)), fmtBadge_.Get(), badgeRc, solidBrush_.Get());
+        // Crisp card border (2px Accent Blue when active, subtle highlight on hover)
+        solidBrush_->SetColor(isActive ? Hex(kColAccent) : (isHover ? Hex(0xFFFFFF, 0.35f) : Hex(kColBorder)));
+        rt_->DrawRoundedRectangle(D2D1::RoundedRect(cardRc, 10.0f, 10.0f), solidBrush_.Get(), isActive ? 2.2f : 1.0f);
 
-        std::wstring photoName = callbacks_.getActivePhotoName ? callbacks_.getActivePhotoName() : L"(Default)";
+        // Top-right category tag pill
+        const wchar_t* tagTxt = nullptr;
+        uint32_t tagHex = 0xD1D5DB;
+        GetShaderTag(filteredShaders_[i], tagTxt, tagHex);
+        D2D1_RECT_F tagRc = D2D1::RectF(cardRc.right - 56.0f, cardRc.top + 8.0f, cardRc.right - 8.0f, cardRc.top + 25.0f);
+        fillRR(tagRc, 6.0f, Hex(0x0E1015, 0.72f), Hex(0xFFFFFF, 0.14f), 1.0f);
+        solidBrush_->SetColor(Hex(tagHex));
+        rt_->DrawTextW(tagTxt, static_cast<UINT32>(wcslen(tagTxt)), fmtBadge_.Get(), tagRc, solidBrush_.Get());
+
+        // Active indicator dot (top-left)
+        if (isActive) {
+            fillRR(D2D1::RectF(cardRc.left + 8.0f, cardRc.top + 8.0f, cardRc.left + 22.0f, cardRc.top + 22.0f),
+                   7.0f, Hex(kColAccent), Hex(0xFFFFFF, 0.85f), 1.5f);
+        }
+
+        // Card Title
+        const std::wstring title = FormatFriendlyShaderName(filteredShaders_[i]);
         solidBrush_->SetColor(Hex(0xFFFFFF));
-        rt_->DrawTextW(photoName.c_str(), static_cast<UINT32>(photoName.size()), fmtRegular_.Get(),
-                       D2D1::RectF(photoPreviewRect_.left + 14.0f, photoPreviewRect_.bottom - 48.0f, photoPreviewRect_.right - 280.0f, photoPreviewRect_.bottom - 26.0f),
+        rt_->DrawTextW(title.c_str(), static_cast<UINT32>(title.size()), fmtCardTitle_.Get(),
+                       D2D1::RectF(cardRc.left + 12.0f, cardRc.bottom - 30.0f, cardRc.right - 12.0f, cardRc.bottom - 8.0f),
                        solidBrush_.Get());
-
-        if (callbacks_.getActivePhotoSize) {
-            const auto sz = callbacks_.getActivePhotoSize();
-            wchar_t dimBuf[48] = {};
-            swprintf(dimBuf, ARRAYSIZE(dimBuf), L"%u \u00D7 %u px  \u00B7  GPU Mipmap", sz.first, sz.second);
-            solidBrush_->SetColor(Hex(0xCBD5E1));
-            rt_->DrawTextW(dimBuf, static_cast<UINT32>(wcslen(dimBuf)), fmtSubtitle_.Get(),
-                           D2D1::RectF(photoPreviewRect_.left + 14.0f, photoPreviewRect_.bottom - 28.0f, photoPreviewRect_.right - 280.0f, photoPreviewRect_.bottom - 10.0f),
-                           solidBrush_.Get());
-        }
-
-        // Built-in 5 Wallpaper Thumbnail Strip
-        for (size_t i = 0; i < galleryThumbs_.size(); ++i) {
-            const auto& gt = galleryThumbs_[i];
-            const bool isSelected = PathsEqual(gt.path, activePhotoPath);
-            const bool isHover = (static_cast<int>(i) == hoveredGalleryIdx_);
-
-            Microsoft::WRL::ComPtr<ID2D1RoundedRectangleGeometry> tClip;
-            if (SUCCEEDED(d2dFactory_->CreateRoundedRectangleGeometry(D2D1::RoundedRect(gt.rect, 9.0f, 9.0f), &tClip))) {
-                Microsoft::WRL::ComPtr<ID2D1Layer> tLayer;
-                if (SUCCEEDED(rt_->CreateLayer(&tLayer))) {
-                    rt_->PushLayer(D2D1::LayerParameters(D2D1::InfiniteRect(), tClip.Get()), tLayer.Get());
-                    if (gt.bitmap) {
-                        DrawBitmapCover(rt_.Get(), gt.bitmap.Get(), gt.rect, isSelected || isHover ? 1.0f : 0.82f);
-                    } else {
-                        solidBrush_->SetColor(Hex(0x2F3B5C));
-                        rt_->FillRectangle(gt.rect, solidBrush_.Get());
-                    }
-                    rt_->PopLayer();
-                }
-            }
-
-            solidBrush_->SetColor(isSelected ? Hex(0x38BDF8) : (isHover ? Hex(0x93C5FD) : Hex(0xFFFFFF, 0.18f)));
-            rt_->DrawRoundedRectangle(D2D1::RoundedRect(gt.rect, 9.0f, 9.0f), solidBrush_.Get(), isSelected ? 2.2f : 1.0f);
-        }
     }
 
-    // --- RIGHT BOTTOM CARD: LIVE PARAMETERS ---
-    const wchar_t* paramHdr = tr ? L"CANLI PARAMETRELER" : L"LIVE PARAMETERS";
-    solidBrush_->SetColor(Hex(0xCBD5E1));
-    rt_->DrawTextW(paramHdr, static_cast<UINT32>(wcslen(paramHdr)), fmtSection_.Get(),
-                   D2D1::RectF(cardParams_.left + 20.0f, cardParams_.top + 16.0f, cardParams_.left + 240.0f, cardParams_.top + 38.0f), solidBrush_.Get());
+    // Thin scrollbar on right edge of gallery
+    if (maxScroll_ > 0.5f) {
+        const float viewH = gridViewport_.bottom - gridViewport_.top;
+        const float totalH = viewH + maxScroll_;
+        const float thumbH = std::max(36.0f, (viewH * viewH) / totalH);
+        const float thumbTop = gridViewport_.top + (scrollOffset_ / maxScroll_) * (viewH - thumbH);
+        fillRR(D2D1::RectF(gridViewport_.right - 4.0f, thumbTop, gridViewport_.right, thumbTop + thumbH),
+               2.0f, Hex(0x525866, 0.85f), Hex(0, 0), 0.0f);
+    }
+    rt_->PopAxisAlignedClip();
 
+    // 6. Right Inspector Sidebar Contents
+    const float ixL = inspectorRect_.left + 20.0f;
+    const float ixR = inspectorRect_.right - 20.0f;
+
+    const std::wstring activeTitle = activeShaderPath_.empty()
+        ? (tr ? L"Efekt Ayarlar\u0131" : L"Effect Settings")
+        : FormatFriendlyShaderName(activeShaderPath_);
+    solidBrush_->SetColor(Hex(kColText));
+    rt_->DrawTextW(activeTitle.c_str(), static_cast<UINT32>(activeTitle.size()), fmtCardTitle_.Get(),
+                   D2D1::RectF(ixL, 68.0f, ixR - 220.0f, 96.0f), solidBrush_.Get());
+
+    // 8 Ultra-Clean Minimal Sliders
     for (int i = 0; i < kNumSliders; ++i) {
         const auto& spec = kSliderSpecs[i];
         const float val = GetParamByIndex(i);
@@ -941,46 +896,44 @@ void ControlPanel::Paint() {
         const bool active = (i == draggingSlider_ || i == hoveredSlider_);
 
         const wchar_t* lbl = SliderLabel(i);
-        solidBrush_->SetColor(active ? Hex(0xFFFFFF) : Hex(0xE2E8F0));
+        solidBrush_->SetColor(active ? Hex(kColText) : Hex(kColTextSub));
         rt_->DrawTextW(lbl, static_cast<UINT32>(wcslen(lbl)), fmtRegular_.Get(),
-                       D2D1::RectF(trRect.left, trRect.top - 23.0f, trRect.right - 56.0f, trRect.top - 3.0f), solidBrush_.Get());
+                       D2D1::RectF(trRect.left, trRect.top - 22.0f, trRect.right - 52.0f, trRect.top - 4.0f), solidBrush_.Get());
 
         wchar_t valBuf[16] = {};
         swprintf(valBuf, ARRAYSIZE(valBuf), L"%.2f", val);
-        solidBrush_->SetColor(active ? Hex(0x38BDF8) : Hex(0x7DD3FC));
+        solidBrush_->SetColor(active ? Hex(kColText) : Hex(kColTextSub));
         rt_->DrawTextW(valBuf, static_cast<UINT32>(wcslen(valBuf)), fmtValue_.Get(),
-                       D2D1::RectF(trRect.right - 54.0f, trRect.top - 23.0f, trRect.right, trRect.top - 3.0f), solidBrush_.Get());
+                       D2D1::RectF(trRect.right - 50.0f, trRect.top - 22.0f, trRect.right, trRect.top - 4.0f), solidBrush_.Get());
 
-        fillRR(trRect, 3.0f, Hex(0x1B243B), Hex(0x384870), 1.0f);
+        // Thin clean track
+        fillRR(trRect, 2.0f, Hex(0x2B2F3A), Hex(0, 0), 0.0f);
 
+        // Single refined accent fill
         const float fillW = norm * (trRect.right - trRect.left);
-        if (fillW > 1.0f && accentGradBrush_) {
-            accentGradBrush_->SetStartPoint(D2D1::Point2F(trRect.left, trRect.top));
-            accentGradBrush_->SetEndPoint(D2D1::Point2F(trRect.right, trRect.top));
-            rt_->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(trRect.left, trRect.top, trRect.left + fillW, trRect.bottom), 3.0f, 3.0f),
-                                      accentGradBrush_.Get());
+        if (fillW > 1.0f) {
+            fillRR(D2D1::RectF(trRect.left, trRect.top, trRect.left + fillW, trRect.bottom),
+                   2.0f, Hex(active ? kColAccentHov : kColAccent), Hex(0, 0), 0.0f);
         }
 
+        // Crisp clean white thumb knob
         const float kx = trRect.left + fillW;
         const float ky = (trRect.top + trRect.bottom) * 0.5f;
-        const float r = active ? 8.2f : 6.8f;
-
-        if (active) {
-            solidBrush_->SetColor(Hex(0x38BDF8, 0.28f));
-            rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(kx, ky), r + 5.5f, r + 5.5f), solidBrush_.Get());
-        }
+        const float r = active ? 7.2f : 6.2f;
         solidBrush_->SetColor(Hex(0xFFFFFF));
         rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(kx, ky), r, r), solidBrush_.Get());
-        solidBrush_->SetColor(active ? Hex(0x38BDF8) : Hex(0x6366F1));
-        rt_->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(kx, ky), r, r), solidBrush_.Get(), 1.8f);
+        solidBrush_->SetColor(Hex(active ? kColAccent : 0x181A20));
+        rt_->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(kx, ky), r, r), solidBrush_.Get(), 1.5f);
     }
 
-    // Background Gradient Swatches row (for non-photo shaders) + Color Shift toggle
-    const wchar_t* bgLbl = tr ? L"ARKA PLAN" : L"BG GRADIENT";
-    solidBrush_->SetColor(Hex(0xCBD5E1));
-    rt_->DrawTextW(bgLbl, static_cast<UINT32>(wcslen(bgLbl)), fmtSection_.Get(),
-                   D2D1::RectF(cardParams_.left + 20.0f, cardParams_.bottom - 104.0f, cardParams_.left + 128.0f, cardParams_.bottom - 74.0f),
-                   solidBrush_.Get());
+    // Hairline divider before Background & Color section
+    solidBrush_->SetColor(Hex(kColBorder));
+    rt_->DrawLine(D2D1::Point2F(ixL, 498.0f), D2D1::Point2F(ixR, 498.0f), solidBrush_.Get(), 1.0f);
+
+    const wchar_t* bgSec = tr ? L"ARKA PLAN & RENK" : L"BACKGROUND & COLOR";
+    solidBrush_->SetColor(Hex(kColTextMuted));
+    rt_->DrawTextW(bgSec, static_cast<UINT32>(wcslen(bgSec)), fmtSection_.Get(),
+                   D2D1::RectF(ixL, 504.0f, ixR, 522.0f), solidBrush_.Get());
 
     for (int i = 0; i < kNumBgSwatches; ++i) {
         const auto& preset = kBgPresets[i];
@@ -988,29 +941,30 @@ void ControlPanel::Paint() {
         const bool isSelected = (params_.bgColorA == preset.colA && params_.bgColorB == preset.colB);
         const bool isHover = (i == hoveredSwatchIdx_);
 
-        D2D1_GRADIENT_STOP swStops[2] = {
-            { 0.0f, ColorRefToD2D(preset.colA) },
-            { 1.0f, ColorRefToD2D(preset.colB) }
-        };
+        D2D1_GRADIENT_STOP swStops[2] = { { 0.0f, ColorRefToD2D(preset.colA) }, { 1.0f, ColorRefToD2D(preset.colB) } };
         Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> swCol;
         if (SUCCEEDED(rt_->CreateGradientStopCollection(swStops, 2, &swCol))) {
-            Microsoft::WRL::ComPtr<ID2D1LinearGradientBrush> swBrush;
+            Microsoft::WRL::ComPtr<ID2D1LinearGradientBrush> swBr;
             if (SUCCEEDED(rt_->CreateLinearGradientBrush(
                     D2D1::LinearGradientBrushProperties(D2D1::Point2F(sr.left, sr.top), D2D1::Point2F(sr.right, sr.bottom)),
-                    swCol.Get(), &swBrush))) {
-                rt_->FillRoundedRectangle(D2D1::RoundedRect(sr, 7.0f, 7.0f), swBrush.Get());
+                    swCol.Get(), &swBr))) {
+                rt_->FillRoundedRectangle(D2D1::RoundedRect(sr, 5.0f, 5.0f), swBr.Get());
             }
         }
-        solidBrush_->SetColor(isSelected ? Hex(0x38BDF8) : (isHover ? Hex(0xFFFFFF, 0.75f) : Hex(0xFFFFFF, 0.25f)));
-        rt_->DrawRoundedRectangle(D2D1::RoundedRect(sr, 7.0f, 7.0f), solidBrush_.Get(), isSelected ? 2.2f : 1.0f);
+        solidBrush_->SetColor(isSelected ? Hex(kColAccent) : (isHover ? Hex(0xFFFFFF, 0.70f) : Hex(0xFFFFFF, 0.16f)));
+        rt_->DrawRoundedRectangle(D2D1::RoundedRect(sr, 5.0f, 5.0f), solidBrush_.Get(), isSelected ? 2.0f : 1.0f);
     }
 
-    // Bottom divider inside cardParams_
-    solidBrush_->SetColor(Hex(0x3B4B72, 0.70f));
-    rt_->DrawLine(D2D1::Point2F(cardParams_.left + 20.0f, cardParams_.bottom - 60.0f),
-                  D2D1::Point2F(cardParams_.right - 20.0f, cardParams_.bottom - 60.0f), solidBrush_.Get(), 1.0f);
+    // Hairline divider before Desktop & Performance section
+    solidBrush_->SetColor(Hex(kColBorder));
+    rt_->DrawLine(D2D1::Point2F(ixL, 596.0f), D2D1::Point2F(ixR, 596.0f), solidBrush_.Get(), 1.0f);
 
-    // 4. All Buttons
+    const wchar_t* sysSec = tr ? L"MASA\u00DCST\u00DC & PERFORMANS" : L"DESKTOP & PERFORMANCE";
+    solidBrush_->SetColor(Hex(kColTextMuted));
+    rt_->DrawTextW(sysSec, static_cast<UINT32>(wcslen(sysSec)), fmtSection_.Get(),
+                   D2D1::RectF(ixL, 601.0f, ixR, 618.0f), solidBrush_.Get());
+
+    // 7. All Buttons
     for (const auto& btn : buttons_) {
         const bool isHover = (btn.id == hoveredButton_);
         const bool isPress = (btn.id == pressedButton_);
@@ -1025,77 +979,67 @@ void ControlPanel::Paint() {
             isSelectedToggle = true;
         }
 
-        const float radius = (btn.smallFont ? 9.0f : 10.0f);
-        D2D1_ROUNDED_RECT rr = D2D1::RoundedRect(btn.rect, radius, radius);
-
-        if (btn.danger) {
-            fillRR(btn.rect, radius,
-                   isPress ? Hex(0x9F1239) : (isHover ? Hex(0xE11D48) : Hex(0xBE123C, 0.90f)),
-                   Hex(0xFB7185, 0.50f), 1.0f);
+        const float radius = 7.0f;
+        if (btn.id == ButtonId::PickBgColorA || btn.id == ButtonId::PickBgColorB) {
+            const COLORREF c = (btn.id == ButtonId::PickBgColorA) ? params_.bgColorA : params_.bgColorB;
+            fillRR(btn.rect, radius, ColorRefToD2D(c, 1.0f), isHover ? Hex(0xFFFFFF, 0.75f) : Hex(0xFFFFFF, 0.22f), 1.0f);
         } else if (btn.id == ButtonId::AutoStartToggle) {
             fillRR(btn.rect, radius,
-                   autoStart ? Hex(0x164E63, 0.85f) : (isHover ? Hex(0x313E63) : Hex(0x283354)),
-                   autoStart ? Hex(0x34D399, 0.75f) : Hex(0x475A88), 1.0f);
+                   isPress ? Hex(kColControlPrs) : (isHover ? Hex(kColControlHov) : Hex(kColCanvas)),
+                   autoStart ? Hex(kColGreen, 0.55f) : Hex(kColBorder), 1.0f);
         } else if (btn.id == ButtonId::ColorShiftToggle) {
             fillRR(btn.rect, radius,
-                   params_.colorShiftEnabled ? Hex(0x3B236E, 0.90f) : (isHover ? Hex(0x313E63) : Hex(0x283354)),
-                   params_.colorShiftEnabled ? Hex(0xC084FC, 0.85f) : Hex(0x475A88), 1.0f);
+                   params_.colorShiftEnabled ? Hex(kColAccent, 0.22f) : (isHover ? Hex(kColControlHov) : Hex(kColControl)),
+                   params_.colorShiftEnabled ? Hex(kColAccent) : Hex(kColBorder), 1.0f);
         } else if (btn.id == ButtonId::ClockToggle) {
             const bool clkOn = callbacks_.isClockEnabled ? callbacks_.isClockEnabled() : false;
             fillRR(btn.rect, radius,
-                   clkOn ? Hex(0x164E63, 0.85f) : (isHover ? Hex(0x313E63) : Hex(0x283354)),
-                   clkOn ? Hex(0x38BDF8, 0.80f) : Hex(0x475A88), 1.0f);
-        } else if (btn.id == ButtonId::PickBgColorA || btn.id == ButtonId::PickBgColorB) {
-            const COLORREF c = (btn.id == ButtonId::PickBgColorA) ? params_.bgColorA : params_.bgColorB;
-            fillRR(btn.rect, radius, ColorRefToD2D(c, 0.95f), isHover ? Hex(0xFFFFFF, 0.75f) : Hex(0xFFFFFF, 0.30f), 1.2f);
-        } else if ((btn.primary || isSelectedToggle) && primaryBtnGradBrush_) {
-            primaryBtnGradBrush_->SetStartPoint(D2D1::Point2F(btn.rect.left, btn.rect.top));
-            primaryBtnGradBrush_->SetEndPoint(D2D1::Point2F(btn.rect.right, btn.rect.bottom));
-            rt_->FillRoundedRectangle(rr, primaryBtnGradBrush_.Get());
-            if (isHover) {
-                solidBrush_->SetColor(Hex(0xFFFFFF, 0.14f));
-                rt_->FillRoundedRectangle(rr, solidBrush_.Get());
-            }
-            solidBrush_->SetColor(Hex(0x93C5FD, 0.65f));
-            rt_->DrawRoundedRectangle(rr, solidBrush_.Get(), 1.0f);
-        } else if (btn.glass) {
+                   clkOn ? Hex(kColAccent, 0.20f) : (isHover ? Hex(kColControlHov) : Hex(kColControl)),
+                   clkOn ? Hex(kColAccent) : Hex(kColBorder), 1.0f);
+        } else if (btn.primary || isSelectedToggle) {
             fillRR(btn.rect, radius,
-                   isPress ? Hex(0x0F172A, 0.85f) : (isHover ? Hex(0x1E293B, 0.82f) : Hex(0x0F172A, 0.62f)),
-                   Hex(0xFFFFFF, isHover ? 0.35f : 0.22f), 1.0f);
+                   isPress ? Hex(kColAccentPrs) : (isHover ? Hex(kColAccentHov) : Hex(kColAccent)),
+                   Hex(0x60A5FA, 0.35f), 1.0f);
         } else {
             fillRR(btn.rect, radius,
-                   isPress ? Hex(0x1E2740) : (isHover ? Hex(0x334168) : Hex(0x2A3658)),
-                   isHover ? Hex(0x556B9E) : Hex(0x40517C), 1.0f);
+                   isPress ? Hex(kColControlPrs) : (isHover ? Hex(kColControlHov) : Hex(btn.subtle ? kColCanvas : kColControl)),
+                   isHover ? Hex(kColBorderHov) : Hex(kColBorder), 1.0f);
         }
 
         const wchar_t* text = ButtonLabel(btn.id, paused, autoStart);
-        // Auto-contrast text color on bright custom Color 1 / Color 2 buttons
         if (btn.id == ButtonId::PickBgColorA || btn.id == ButtonId::PickBgColorB) {
             const COLORREF c = (btn.id == ButtonId::PickBgColorA) ? params_.bgColorA : params_.bgColorB;
             const float luma = 0.299f * GetRValue(c) + 0.587f * GetGValue(c) + 0.114f * GetBValue(c);
-            solidBrush_->SetColor(luma > 155.0f ? Hex(0x0F172A) : Hex(0xFFFFFF));
+            solidBrush_->SetColor(luma > 155.0f ? Hex(0x111827) : Hex(0xFFFFFF));
+        } else if (btn.id == ButtonId::ExitApp) {
+            solidBrush_->SetColor(isHover ? Hex(0xFCA5A5) : Hex(kColTextSub));
         } else {
-            solidBrush_->SetColor(Hex(0xFFFFFF));
+            solidBrush_->SetColor(Hex(kColText));
         }
-        IDWriteTextFormat* tf = btn.smallFont ? fmtSmall_.Get() : fmtRegularBold_.Get();
+        IDWriteTextFormat* tf = btn.smallFont ? fmtSmall_.Get() : fmtBtn_.Get();
         rt_->DrawTextW(text, static_cast<UINT32>(wcslen(text)), tf, btn.rect, solidBrush_.Get());
     }
 
-    // 5. Sleek Studio Footer Bar (Branding, Author, Clickable Website)
-    solidBrush_->SetColor(Hex(0x94A3B8));
-    rt_->DrawTextW(L"LIVEDESK PLUS  \u00B7  v1.1", 20, fmtSubtitle_.Get(),
-                   D2D1::RectF(24.0f, 752.0f, 260.0f, 778.0f), solidBrush_.Get());
+    // 8. Clean Bottom Status Footer (zero clipping!)
+    solidBrush_->SetColor(Hex(kColSurface));
+    rt_->FillRectangle(D2D1::RectF(0, 758.0f, static_cast<float>(kClientW), static_cast<float>(kClientH)), solidBrush_.Get());
+    solidBrush_->SetColor(Hex(kColBorder));
+    rt_->DrawLine(D2D1::Point2F(0, 758.0f), D2D1::Point2F(static_cast<float>(kClientW), 758.0f), solidBrush_.Get(), 1.0f);
 
-    solidBrush_->SetColor(Hex(0xCBD5E1));
+    const wchar_t* footLeft = L"LIVEDESK PLUS  \u00B7  v1.2  \u00B7  DirectX 11";
+    solidBrush_->SetColor(Hex(kColTextMuted));
+    rt_->DrawTextW(footLeft, static_cast<UINT32>(wcslen(footLeft)), fmtRegular_.Get(),
+                   D2D1::RectF(20.0f, 760.0f, 380.0f, 788.0f), solidBrush_.Get());
+
+    solidBrush_->SetColor(Hex(kColTextSub));
     rt_->DrawTextW(L"Hakan GERMAN  \u00B7", 15, fmtValue_.Get(),
-                   D2D1::RectF(858.0f, 752.0f, 1032.0f, 778.0f), solidBrush_.Get());
+                   D2D1::RectF(880.0f, 760.0f, 1058.0f, 788.0f), solidBrush_.Get());
 
-    solidBrush_->SetColor(hoveredWebsite_ ? Hex(0x7DD3FC) : Hex(0x38BDF8));
-    rt_->DrawTextW(L"www.markadestek.com", 19, fmtValue_.Get(),
-                   websiteLinkRect_, solidBrush_.Get());
+    solidBrush_->SetColor(hoveredWebsite_ ? Hex(0x60A5FA) : Hex(kColAccent));
+    rt_->DrawTextW(L"www.markadestek.com", 19, fmtValue_.Get(), websiteLinkRect_, solidBrush_.Get());
     if (hoveredWebsite_) {
-        rt_->DrawLine(D2D1::Point2F(websiteLinkRect_.left + 12.0f, websiteLinkRect_.bottom - 3.0f),
-                      D2D1::Point2F(websiteLinkRect_.right, websiteLinkRect_.bottom - 3.0f),
+        rt_->DrawLine(D2D1::Point2F(websiteLinkRect_.left + 12.0f, websiteLinkRect_.bottom - 2.0f),
+                      D2D1::Point2F(websiteLinkRect_.right, websiteLinkRect_.bottom - 2.0f),
                       solidBrush_.Get(), 1.0f);
     }
 
@@ -1149,14 +1093,7 @@ void ControlPanel::HandleMouseMove(float x, float y) {
         }
     }
 
-    int newHoverShader = -1;
-    if (PtInRectF(listViewport_, x, y)) {
-        const float relY = y - listViewport_.top + scrollOffset_;
-        const int idx = static_cast<int>(relY / (kShaderRowH + kShaderRowGap));
-        if (idx >= 0 && idx < static_cast<int>(filteredShaders_.size())) {
-            newHoverShader = idx;
-        }
-    }
+    const int newHoverShader = HitTestShaderCard(x, y);
 
     int newHoverGallery = -1;
     for (size_t i = 0; i < galleryThumbs_.size(); ++i) {
@@ -1224,20 +1161,17 @@ void ControlPanel::HandleMouseDown(float x, float y) {
         }
     }
 
-    if (PtInRectF(listViewport_, x, y)) {
-        const float relY = y - listViewport_.top + scrollOffset_;
-        const int idx = static_cast<int>(relY / (kShaderRowH + kShaderRowGap));
-        if (idx >= 0 && idx < static_cast<int>(filteredShaders_.size())) {
-            activeShaderPath_ = filteredShaders_[idx];
-            if (callbacks_.onSelectShader) {
-                callbacks_.onSelectShader(filteredShaders_[idx]);
-            }
-            if (callbacks_.getParams) {
-                params_ = callbacks_.getParams();
-            }
-            InvalidateRect(hwnd_, nullptr, FALSE);
-            return;
+    const int clickedShader = HitTestShaderCard(x, y);
+    if (clickedShader >= 0 && clickedShader < static_cast<int>(filteredShaders_.size())) {
+        activeShaderPath_ = filteredShaders_[clickedShader];
+        if (callbacks_.onSelectShader) {
+            callbacks_.onSelectShader(filteredShaders_[clickedShader]);
         }
+        if (callbacks_.getParams) {
+            params_ = callbacks_.getParams();
+        }
+        InvalidateRect(hwnd_, nullptr, FALSE);
+        return;
     }
 
     if (PtInRectF(websiteLinkRect_, x, y)) {
@@ -1276,7 +1210,7 @@ void ControlPanel::HandleMouseUp() {
 
 void ControlPanel::HandleMouseWheel(int delta) {
     if (maxScroll_ <= 0.5f) return;
-    scrollOffset_ = std::clamp(scrollOffset_ - static_cast<float>(delta / WHEEL_DELTA) * 44.0f, 0.0f, maxScroll_);
+    scrollOffset_ = std::clamp(scrollOffset_ - static_cast<float>(delta / WHEEL_DELTA) * 64.0f, 0.0f, maxScroll_);
     InvalidateRect(hwnd_, nullptr, FALSE);
 }
 
@@ -1317,6 +1251,7 @@ void ControlPanel::TriggerButton(ButtonId id) {
             if (callbacks_.onCreateCustomShader) {
                 callbacks_.onCreateCustomShader();
                 activeTab_ = FilterTab::All;
+                shaderThumbCache_.clear();
                 RefreshState();
             }
             break;
@@ -1394,6 +1329,7 @@ void ControlPanel::TriggerButton(ButtonId id) {
             break;
         case ButtonId::Reload:
             if (callbacks_.onReloadShaders) callbacks_.onReloadShaders();
+            shaderThumbCache_.clear();
             RefreshState();
             break;
         case ButtonId::ExitApp:
@@ -1433,11 +1369,11 @@ void ControlPanel::Destroy() {
     fmtValue_.Reset();
     fmtBadge_.Reset();
     fmtSmall_.Reset();
-    fmtRegularBold_.Reset();
+    fmtBtn_.Reset();
     fmtRegular_.Reset();
+    fmtCardTitle_.Reset();
     fmtSection_.Reset();
-    fmtSubtitle_.Reset();
-    fmtHeader_.Reset();
+    fmtBrand_.Reset();
     dwriteFactory_.Reset();
     d2dFactory_.Reset();
 

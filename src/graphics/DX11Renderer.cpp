@@ -1,6 +1,8 @@
 #include "graphics/DX11Renderer.h"
 
 #include <d3dcompiler.h>
+#include <algorithm>
+#include <cmath>
 #include <cstring>
 
 namespace lse {
@@ -386,6 +388,126 @@ void DX11Renderer::RenderFrame(
     }
 
     swapChain_->Present(vsync ? 1 : 0, 0);
+}
+
+bool DX11Renderer::RenderShaderThumbnail(
+    ID3D11PixelShader* pixelShader,
+    ID3D11ShaderResourceView* backgroundSRV,
+    const ShaderConstants& baseConstants,
+    UINT thumbW,
+    UINT thumbH,
+    std::vector<uint8_t>& outBgraPixels) {
+    if (!device_ || !context_ || !pixelShader || thumbW == 0 || thumbH == 0) {
+        return false;
+    }
+
+    D3D11_TEXTURE2D_DESC td{};
+    td.Width = thumbW;
+    td.Height = thumbH;
+    td.MipLevels = 1;
+    td.ArraySize = 1;
+    td.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+    td.SampleDesc.Count = 1;
+    td.Usage = D3D11_USAGE_DEFAULT;
+    td.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
+
+    Microsoft::WRL::ComPtr<ID3D11Texture2D> rtTex[2];
+    Microsoft::WRL::ComPtr<ID3D11RenderTargetView> rtv[2];
+    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv[2];
+    for (int i = 0; i < 2; ++i) {
+        if (FAILED(device_->CreateTexture2D(&td, nullptr, &rtTex[i]))) return false;
+        if (FAILED(device_->CreateRenderTargetView(rtTex[i].Get(), nullptr, &rtv[i]))) return false;
+        if (FAILED(device_->CreateShaderResourceView(rtTex[i].Get(), nullptr, &srv[i]))) return false;
+        const float clearCol[4] = { 0.04f, 0.05f, 0.09f, 1.0f };
+        context_->ClearRenderTargetView(rtv[i].Get(), clearCol);
+    }
+
+    D3D11_TEXTURE2D_DESC sd = td;
+    sd.Usage = D3D11_USAGE_STAGING;
+    sd.BindFlags = 0;
+    sd.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+    Microsoft::WRL::ComPtr<ID3D11Texture2D> stagingTex;
+    if (FAILED(device_->CreateTexture2D(&sd, nullptr, &stagingTex))) {
+        return false;
+    }
+
+    D3D11_VIEWPORT vp{};
+    vp.Width = static_cast<float>(thumbW);
+    vp.Height = static_cast<float>(thumbH);
+    vp.MaxDepth = 1.0f;
+
+    ID3D11ShaderResourceView* nullSRVs[3] = { nullptr, nullptr, nullptr };
+    ID3D11SamplerState* sampler = linearClampSampler_.Get();
+    ID3D11Buffer* cb = constantBuffer_.Get();
+
+    context_->IASetInputLayout(nullptr);
+    context_->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    context_->VSSetShader(fullscreenVS_.Get(), nullptr, 0);
+    context_->RSSetViewports(1, &vp);
+    context_->PSSetSamplers(0, 1, &sampler);
+    context_->PSSetConstantBuffers(0, 1, &cb);
+    context_->PSSetShader(pixelShader, nullptr, 0);
+
+    // Run 6 quick warm-up steps so feedback shaders (fluid/ripples) and audio visualizers look vivid
+    int readIdx = 0;
+    int writeIdx = 1;
+    ShaderConstants sc = baseConstants;
+    sc.iResolution[0] = static_cast<float>(thumbW);
+    sc.iResolution[1] = static_cast<float>(thumbH);
+    sc.iDeltaTime = 0.016f;
+    sc.iMouse[0] = static_cast<float>(thumbW) * 0.52f;
+    sc.iMouse[1] = static_cast<float>(thumbH) * 0.48f;
+    sc.iMouse[2] = 0.0f;
+    sc.iMouse[3] = 0.0f;
+    sc.iBgColorB[3] = 1.0f; // No crossfade blur in thumbnails
+    // Subtle synthetic audio spectrum so audio visualizers look alive in thumbnails
+    for (int b = 0; b < 64; ++b) {
+        const float x = static_cast<float>(b) / 63.0f;
+        const float v = 0.25f + 0.55f * std::exp(-x * 2.2f) * (0.65f + 0.35f * std::sin(x * 18.0f));
+        sc.iAudioBands[b >> 2][b & 3] = v;
+    }
+    sc.iAudioEnergy[0] = 0.45f;
+    sc.iAudioEnergy[1] = 0.38f;
+    sc.iAudioEnergy[2] = 0.30f;
+    sc.iAudioEnergy[3] = 0.40f;
+
+    for (int step = 0; step < 6; ++step) {
+        sc.iTime = 2.8f + static_cast<float>(step) * 0.08f;
+        D3D11_MAPPED_SUBRESOURCE mapped{};
+        if (SUCCEEDED(context_->Map(constantBuffer_.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped))) {
+            std::memcpy(mapped.pData, &sc, sizeof(ShaderConstants));
+            context_->Unmap(constantBuffer_.Get(), 0);
+        }
+
+        ID3D11RenderTargetView* target = rtv[writeIdx].Get();
+        ID3D11ShaderResourceView* srvs[3] = { srv[readIdx].Get(), backgroundSRV, backgroundSRV };
+        context_->PSSetShaderResources(0, 3, nullSRVs);
+        context_->OMSetRenderTargets(1, &target, nullptr);
+        context_->PSSetShaderResources(0, 3, srvs);
+        context_->Draw(3, 0);
+
+        context_->PSSetShaderResources(0, 3, nullSRVs);
+        context_->OMSetRenderTargets(0, nullptr, nullptr);
+        std::swap(readIdx, writeIdx);
+    }
+
+    // Final rendered texture is at rtTex[readIdx]
+    context_->CopyResource(stagingTex.Get(), rtTex[readIdx].Get());
+
+    D3D11_MAPPED_SUBRESOURCE readMap{};
+    if (FAILED(context_->Map(stagingTex.Get(), 0, D3D11_MAP_READ, 0, &readMap))) {
+        return false;
+    }
+
+    outBgraPixels.resize(static_cast<size_t>(thumbW) * thumbH * 4);
+    const auto* srcBytes = static_cast<const uint8_t*>(readMap.pData);
+    for (UINT y = 0; y < thumbH; ++y) {
+        std::memcpy(outBgraPixels.data() + static_cast<size_t>(y) * thumbW * 4,
+                    srcBytes + static_cast<size_t>(y) * readMap.RowPitch,
+                    static_cast<size_t>(thumbW) * 4);
+    }
+    context_->Unmap(stagingTex.Get(), 0);
+    return true;
 }
 
 void DX11Renderer::Shutdown() {
