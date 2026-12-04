@@ -1,0 +1,55 @@
+name: Build & Release LIVEDESK PLUS
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake (MSVC x64)
+        run: cmake -S . -B build -A x64
+
+      - name: Build Release
+        run: cmake --build build --config Release
+
+      - name: Stage release package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/LiveDeskPlus | Out-Null
+          Copy-Item build/Release/LiveDeskPlus.exe dist/LiveDeskPlus/
+          Copy-Item -Recurse build/Release/shaders dist/LiveDeskPlus/shaders
+          Copy-Item -Recurse build/Release/wallpapers dist/LiveDeskPlus/wallpapers
+          Copy-Item README.md, LICENSE dist/LiveDeskPlus/
+          Compress-Archive -Path dist/LiveDeskPlus/* -DestinationPath dist/LiveDeskPlus-win64.zip -Force
+
+      - name: Upload unsigned build artifact
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiveDeskPlus-win64
+          path: dist/LiveDeskPlus-win64.zip
+
+      - name: Sign with SignPath Foundation (when configured)
+        if: ${{ github.ref == 'refs/heads/main' && secrets.SIGNPATH_API_TOKEN != '' }}
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: livedesk-plus
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist/signed

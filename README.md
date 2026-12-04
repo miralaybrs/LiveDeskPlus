@@ -92,6 +92,16 @@ g++ -std=c++20 -O2 -Wall -Wextra -municode -mwindows -static `
 
 ---
 
+## Code Signing Policy
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+- **Committers and Reviewers:** Hakan GERMAN (`@miralaybrs`)
+- **Approvers:** Hakan GERMAN (`@miralaybrs`)
+- **Privacy Policy:** LIVEDESK PLUS runs 100% locally on your Windows PC. It does not collect, store, or transmit any personal data, telemetry, or audio recordings. Audio captured via WASAPI loopback is processed strictly in-memory for real-time FFT visualization and is never saved or sent over the network.
+
+---
+
 ## License
 
 MIT License — Copyright (c) 2026 Hakan GERMAN ([www.markadestek.com](https://www.markadestek.com))
