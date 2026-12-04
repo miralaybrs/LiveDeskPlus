@@ -79,7 +79,7 @@ jobs:
             "- Anti-cheat safe input & automatic fullscreen Smart Pause"
             ""
             "---"
-            "Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)."
+            "Built directly from source via GitHub Actions (MSVC x64). Open source (MIT License)."
             "Author: Hakan GERMAN · [www.markadestek.com](https://www.markadestek.com)"
           ) -join "`n"
           gh release create $tag $asset --title "LIVEDESK PLUS $tag" --notes $notes

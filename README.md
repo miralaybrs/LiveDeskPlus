@@ -95,12 +95,10 @@ g++ -std=c++20 -O2 -Wall -Wextra -municode -mwindows -static `
 
 ---
 
-## Code Signing Policy
+## Security & Privacy Policy
 
-Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
-
-- **Committers and Reviewers:** Hakan GERMAN (`@miralaybrs`)
-- **Approvers:** Hakan GERMAN (`@miralaybrs`)
+- **Reproducible Open-Source Builds:** Official release binaries are built directly from this public repository's source code via GitHub Actions (`windows-latest`, MSVC x64).
+- **Windows SmartScreen Note:** Because the binary is currently unsigned, Windows SmartScreen may show a one-time warning on first launch (*More info → Run anyway*). You can also inspect the code and build from source in seconds.
 - **Privacy Policy:** LIVEDESK PLUS runs 100% locally on your Windows PC. It does not collect, store, or transmit any personal data, telemetry, or audio recordings. Audio captured via WASAPI loopback is processed strictly in-memory for real-time FFT visualization and is never saved or sent over the network.
 
 ---
