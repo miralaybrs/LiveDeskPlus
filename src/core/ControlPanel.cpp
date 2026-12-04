@@ -35,65 +35,81 @@ inline bool PtInRectF(const D2D1_RECT_F& r, float x, float y) {
 }
 
 struct ThemePalette {
-    uint32_t canvas;
+    uint32_t canvasTop;
+    uint32_t canvasBot;
     uint32_t surface;
+    float    surfaceAlpha;
     uint32_t control;
     uint32_t controlHov;
     uint32_t controlPrs;
     uint32_t border;
     uint32_t borderHov;
-    uint32_t accent;
-    uint32_t accentHov;
-    uint32_t accentPrs;
+    uint32_t glassSpecular;
+    float    glassSpecAlpha;
+    // Distinct section accents (no more blue everywhere!)
+    uint32_t accGallery;   // Indigo-Blue for shader gallery
+    uint32_t accPhoto;     // Coral-Rose for photo strip
+    uint32_t accSliders;   // Emerald-Teal for live parameter sliders
+    uint32_t accColor;     // Violet-Orchid for background & color shift
+    uint32_t accClock;     // Warm Amber for desktop clock
+    uint32_t accFps;       // Mint-Emerald for FPS & live status
     uint32_t text;
     uint32_t textSub;
     uint32_t textMuted;
     uint32_t trackBg;
     uint32_t knobBorder;
-    uint32_t green;
-    uint32_t amber;
 };
 
-// Softer, refined Windows 11 Charcoal Dark (lighter & more readable than pitch black)
+// Liquid Glass Dark — Translucent Smoked Obsidian Glass with luminous top rims
 constexpr ThemePalette kDarkTheme = {
-    0x202228, // canvas
-    0x272A31, // surface
-    0x31353E, // control
-    0x3B404B, // controlHov
-    0x262930, // controlPrs
-    0x3A3F4B, // border
-    0x555C6E, // borderHov
-    0x3B82F6, // accent
-    0x4F8FF7, // accentHov
-    0x2563EB, // accentPrs
-    0xF3F4F6, // text
-    0xB0B7C3, // textSub
-    0x858D9D, // textMuted
-    0x3A3F4B, // trackBg
-    0x202228, // knobBorder
-    0x22C55E, // green
-    0xF59E0B  // amber
+    0x181C26, // canvasTop
+    0x222634, // canvasBot
+    0x262B3A, // surface
+    0.78f,    // surfaceAlpha
+    0x2F3547, // control
+    0x3B4258, // controlHov
+    0x232836, // controlPrs
+    0x454E66, // border
+    0x64708F, // borderHov
+    0xFFFFFF, // glassSpecular
+    0.16f,    // glassSpecAlpha
+    0x6366F1, // accGallery (Indigo)
+    0xF43F5E, // accPhoto   (Coral Rose)
+    0x14B8A6, // accSliders (Teal)
+    0xA855F7, // accColor   (Violet)
+    0xF59E0B, // accClock   (Amber)
+    0x10B981, // accFps     (Emerald)
+    0xF8FAFC, // text
+    0xB6C0D4, // textSub
+    0x8591A8, // textMuted
+    0x363D52, // trackBg
+    0x181C26  // knobBorder
 };
 
-// Crisp Apple / Windows 11 Fluent Light Studio
+// Liquid Glass Light — Frosted Crystal Pearl Glass (Apple macOS / Fluent Light)
 constexpr ThemePalette kLightTheme = {
-    0xF1F3F6, // canvas
+    0xE9EEF6, // canvasTop
+    0xF6F1F8, // canvasBot
     0xFFFFFF, // surface
-    0xE8EBF0, // control
-    0xDDE2EA, // controlHov
-    0xD2D8E2, // controlPrs
-    0xD8DDE6, // border
-    0xAEB7C6, // borderHov
-    0x2563EB, // accent
-    0x3B82F6, // accentHov
-    0x1D4ED8, // accentPrs
-    0x111827, // text
-    0x4B5563, // textSub
-    0x6B7280, // textMuted
-    0xD5DBE5, // trackBg
-    0x9CA3AF, // knobBorder
-    0x16A34A, // green
-    0xD97706  // amber
+    0.76f,    // surfaceAlpha
+    0xEDF1F7, // control
+    0xE1E7F0, // controlHov
+    0xD4DCE8, // controlPrs
+    0xCBD5E1, // border
+    0x94A3B8, // borderHov
+    0xFFFFFF, // glassSpecular
+    0.88f,    // glassSpecAlpha
+    0x4F46E5, // accGallery (Indigo)
+    0xE11D48, // accPhoto   (Coral Rose)
+    0x0D9488, // accSliders (Teal)
+    0x9333EA, // accColor   (Violet)
+    0xD97706, // accClock   (Amber)
+    0x059669, // accFps     (Emerald)
+    0x0F172A, // text
+    0x475569, // textSub
+    0x64748B, // textMuted
+    0xCFD8E5, // trackBg
+    0x94A3B8  // knobBorder
 };
 
 struct SliderSpec {
@@ -138,6 +154,13 @@ constexpr float kCardH = 148.0f;
 constexpr float kCardGap = 14.0f;
 
 void EnableModernWindowChrome(HWND hwnd, bool lightTheme) {
+    // Enable subtle Liquid Glass window translucency (93% opacity)
+    LONG_PTR ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+    if (!(ex & WS_EX_LAYERED)) {
+        SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex | WS_EX_LAYERED);
+    }
+    SetLayeredWindowAttributes(hwnd, 0, lightTheme ? 242 : 236, LWA_ALPHA);
+
     HMODULE dwm = LoadLibraryW(L"dwmapi.dll");
     if (!dwm) return;
     using DwmSetAttrFn = HRESULT(WINAPI*)(HWND, DWORD, LPCVOID, DWORD);
@@ -150,7 +173,10 @@ void EnableModernWindowChrome(HWND hwnd, bool lightTheme) {
         }
         DWORD cornerPref = 2; // DWMWCP_ROUND
         fn(hwnd, 33, &cornerPref, sizeof(cornerPref));
-        COLORREF captionCol = lightTheme ? RGB(255, 255, 255) : RGB(39, 42, 49);
+        // DWMWA_SYSTEMBACKDROP_TYPE = 38, DWMSBT_TRANSIENTWINDOW (Acrylic) = 3
+        DWORD backdrop = 3;
+        fn(hwnd, 38, &backdrop, sizeof(backdrop));
+        COLORREF captionCol = lightTheme ? RGB(233, 238, 246) : RGB(24, 28, 38);
         fn(hwnd, 35, &captionCol, sizeof(captionCol));
     }
     FreeLibrary(dwm);
@@ -771,8 +797,37 @@ void ControlPanel::Paint() {
 
     rt_->BeginDraw();
 
-    // 1. Clean Neutral Canvas (Soft Charcoal Dark or Crisp Fluent Light)
-    rt_->Clear(Hex(th.canvas));
+    // 1. Liquid Glass Canvas with soft ambient multi-tone light refraction
+    const D2D1_RECT_F fullRc = D2D1::RectF(0, 0, static_cast<float>(kClientW), static_cast<float>(kClientH));
+    {
+        D2D1_GRADIENT_STOP bgStops[2] = { { 0.0f, Hex(th.canvasTop) }, { 1.0f, Hex(th.canvasBot) } };
+        Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> bgCol;
+        if (SUCCEEDED(rt_->CreateGradientStopCollection(bgStops, 2, &bgCol))) {
+            Microsoft::WRL::ComPtr<ID2D1LinearGradientBrush> bgBr;
+            if (SUCCEEDED(rt_->CreateLinearGradientBrush(
+                    D2D1::LinearGradientBrushProperties(D2D1::Point2F(0, 0), D2D1::Point2F(static_cast<float>(kClientW), static_cast<float>(kClientH))),
+                    bgCol.Get(), &bgBr))) {
+                rt_->FillRectangle(fullRc, bgBr.Get());
+            }
+        }
+        // Subtle ambient liquid glass light orbs (Coral top-left, Teal mid-right, Violet bottom-right)
+        auto drawAmbientOrb = [&](float cx, float cy, float rx, float ry, uint32_t hexCol, float alpha) {
+            D2D1_GRADIENT_STOP st[2] = { { 0.0f, Hex(hexCol, alpha) }, { 1.0f, Hex(hexCol, 0.0f) } };
+            Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> sc;
+            if (SUCCEEDED(rt_->CreateGradientStopCollection(st, 2, &sc))) {
+                Microsoft::WRL::ComPtr<ID2D1RadialGradientBrush> rb;
+                if (SUCCEEDED(rt_->CreateRadialGradientBrush(
+                        D2D1::RadialGradientBrushProperties(D2D1::Point2F(cx, cy), D2D1::Point2F(0, 0), rx, ry),
+                        sc.Get(), &rb))) {
+                    rt_->FillRectangle(fullRc, rb.Get());
+                }
+            }
+        };
+        const float orbAlpha = lightTheme_ ? 0.14f : 0.11f;
+        drawAmbientOrb(190.0f, 110.0f, 340.0f, 220.0f, th.accPhoto,   orbAlpha);
+        drawAmbientOrb(1050.0f, 260.0f, 360.0f, 260.0f, th.accSliders, orbAlpha);
+        drawAmbientOrb(1020.0f, 640.0f, 340.0f, 240.0f, th.accColor,   orbAlpha);
+    }
 
     auto fillRR = [&](D2D1_RECT_F rc, float r, D2D1_COLOR_F fill, D2D1_COLOR_F border, float borderW = 1.0f) {
         D2D1_ROUNDED_RECT rr = D2D1::RoundedRect(rc, r, r);
@@ -784,14 +839,43 @@ void ControlPanel::Paint() {
         }
     };
 
-    // 2. Top Toolbar Surface + Hairline Divider
-    solidBrush_->SetColor(Hex(th.surface));
+    // Liquid Glass Glossy Capsule helper (frosted fill + top specular sheen)
+    auto fillGlassPill = [&](D2D1_RECT_F rc, float r, D2D1_COLOR_F fill, D2D1_COLOR_F border, float borderW = 1.0f) {
+        D2D1_ROUNDED_RECT rr = D2D1::RoundedRect(rc, r, r);
+        solidBrush_->SetColor(fill);
+        rt_->FillRoundedRectangle(rr, solidBrush_.Get());
+
+        // Subtle liquid-glass top specular reflection gradient
+        D2D1_GRADIENT_STOP shStops[2] = {
+            { 0.0f, Hex(th.glassSpecular, lightTheme_ ? 0.42f : 0.16f) },
+            { 1.0f, Hex(th.glassSpecular, 0.0f) }
+        };
+        Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> shCol;
+        if (SUCCEEDED(rt_->CreateGradientStopCollection(shStops, 2, &shCol))) {
+            Microsoft::WRL::ComPtr<ID2D1LinearGradientBrush> shBr;
+            if (SUCCEEDED(rt_->CreateLinearGradientBrush(
+                    D2D1::LinearGradientBrushProperties(D2D1::Point2F(0, rc.top), D2D1::Point2F(0, rc.top + (rc.bottom - rc.top) * 0.55f)),
+                    shCol.Get(), &shBr))) {
+                rt_->FillRoundedRectangle(rr, shBr.Get());
+            }
+        }
+
+        if (border.a > 0.001f && borderW > 0.0f) {
+            solidBrush_->SetColor(border);
+            rt_->DrawRoundedRectangle(rr, solidBrush_.Get(), borderW);
+        }
+    };
+
+    // 2. Top Liquid Glass Toolbar + Specular Hairline
+    solidBrush_->SetColor(Hex(th.surface, th.surfaceAlpha));
     rt_->FillRectangle(D2D1::RectF(0, 0, static_cast<float>(kClientW), 54.0f), solidBrush_.Get());
-    solidBrush_->SetColor(Hex(th.border));
+    solidBrush_->SetColor(Hex(th.glassSpecular, th.glassSpecAlpha));
+    rt_->DrawLine(D2D1::Point2F(0, 0.5f), D2D1::Point2F(static_cast<float>(kClientW), 0.5f), solidBrush_.Get(), 1.0f);
+    solidBrush_->SetColor(Hex(th.border, 0.65f));
     rt_->DrawLine(D2D1::Point2F(0, 54.0f), D2D1::Point2F(static_cast<float>(kClientW), 54.0f), solidBrush_.Get(), 1.0f);
 
-    // Minimalist geometric brand mark
-    fillRR(D2D1::RectF(20.0f, 13.0f, 48.0f, 41.0f), 8.0f, Hex(th.accent), Hex(0x60A5FA, 0.5f), 1.0f);
+    // Minimalist geometric brand mark (Indigo Glass)
+    fillGlassPill(D2D1::RectF(20.0f, 13.0f, 48.0f, 41.0f), 9.0f, Hex(th.accGallery), Hex(0xFFFFFF, 0.35f), 1.0f);
     solidBrush_->SetColor(Hex(0xFFFFFF));
     rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(34.0f, 27.0f), 5.5f, 5.5f), solidBrush_.Get());
 
@@ -799,11 +883,11 @@ void ControlPanel::Paint() {
     rt_->DrawTextW(L"LIVEDESK PLUS", 13, fmtBrand_.Get(), D2D1::RectF(58.0f, 12.0f, 200.0f, 42.0f), solidBrush_.Get());
 
     D2D1_RECT_F verRc = D2D1::RectF(186.0f, 18.0f, 226.0f, 36.0f);
-    fillRR(verRc, 6.0f, Hex(th.control), Hex(th.border), 1.0f);
+    fillGlassPill(verRc, 8.0f, Hex(th.control, 0.85f), Hex(th.border, 0.8f), 1.0f);
     solidBrush_->SetColor(Hex(th.textSub));
     rt_->DrawTextW(L"v1.2", 4, fmtBadge_.Get(), verRc, solidBrush_.Get());
 
-    // Live Status Pill in Toolbar
+    // Live Status Pill in Toolbar (Emerald / Amber)
     const wchar_t* fpsTxt = (fps == FpsMode::Fps30) ? L"30 FPS" : (fps == FpsMode::Fps60 ? L"60 FPS" : L"VSYNC");
     wchar_t statusBuf[64] = {};
     if (paused) {
@@ -812,28 +896,30 @@ void ControlPanel::Paint() {
         swprintf(statusBuf, ARRAYSIZE(statusBuf), tr ? L"AKT\u0130F  \u00B7  %ls" : L"ACTIVE  \u00B7  %ls", fpsTxt);
     }
     D2D1_RECT_F statusRc = D2D1::RectF(986.0f, 13.0f, 1138.0f, 41.0f);
-    fillRR(statusRc, 7.0f, Hex(th.canvas), Hex(th.border), 1.0f);
-    solidBrush_->SetColor(Hex(paused ? th.amber : th.green));
-    rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(statusRc.left + 14.0f, 27.0f), 3.8f, 3.8f), solidBrush_.Get());
+    fillGlassPill(statusRc, 14.0f, Hex(th.surface, 0.72f), Hex(paused ? th.accClock : th.accFps, 0.55f), 1.0f);
+    solidBrush_->SetColor(Hex(paused ? th.accClock : th.accFps));
+    rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(statusRc.left + 15.0f, 27.0f), 3.8f, 3.8f), solidBrush_.Get());
     solidBrush_->SetColor(Hex(th.text));
     rt_->DrawTextW(statusBuf, static_cast<UINT32>(wcslen(statusBuf)), fmtBadge_.Get(),
-                   D2D1::RectF(statusRc.left + 20.0f, statusRc.top, statusRc.right - 6.0f, statusRc.bottom), solidBrush_.Get());
+                   D2D1::RectF(statusRc.left + 21.0f, statusRc.top, statusRc.right - 6.0f, statusRc.bottom), solidBrush_.Get());
 
-    // 3. Right Inspector Sidebar Surface + Vertical Hairline
-    solidBrush_->SetColor(Hex(th.surface));
+    // 3. Right Inspector Liquid Glass Sidebar + Specular Edge
+    solidBrush_->SetColor(Hex(th.surface, th.surfaceAlpha));
     rt_->FillRectangle(inspectorRect_, solidBrush_.Get());
-    solidBrush_->SetColor(Hex(th.border));
+    solidBrush_->SetColor(Hex(th.glassSpecular, th.glassSpecAlpha));
+    rt_->DrawLine(D2D1::Point2F(inspectorRect_.left + 1.0f, 54.0f), D2D1::Point2F(inspectorRect_.left + 1.0f, 758.0f), solidBrush_.Get(), 1.0f);
+    solidBrush_->SetColor(Hex(th.border, 0.65f));
     rt_->DrawLine(D2D1::Point2F(inspectorRect_.left, 54.0f), D2D1::Point2F(inspectorRect_.left, 758.0f), solidBrush_.Get(), 1.0f);
 
-    // 4. Compact Photo Strip (Top of Left Gallery)
-    fillRR(photoStripRect_, 10.0f, Hex(th.surface), Hex(th.border), 1.0f);
+    // 4. Compact Liquid Glass Photo Strip (Coral-Rose Accent Section!)
+    fillGlassPill(photoStripRect_, 14.0f, Hex(th.surface, th.surfaceAlpha), Hex(th.glassSpecular, lightTheme_ ? 0.85f : 0.20f), 1.1f);
     for (size_t i = 0; i < galleryThumbs_.size(); ++i) {
         const auto& gt = galleryThumbs_[i];
         const bool isSelected = PathsEqual(gt.path, activePhotoPath);
         const bool isHover = (static_cast<int>(i) == hoveredGalleryIdx_);
 
         Microsoft::WRL::ComPtr<ID2D1RoundedRectangleGeometry> tClip;
-        if (SUCCEEDED(d2dFactory_->CreateRoundedRectangleGeometry(D2D1::RoundedRect(gt.rect, 7.0f, 7.0f), &tClip))) {
+        if (SUCCEEDED(d2dFactory_->CreateRoundedRectangleGeometry(D2D1::RoundedRect(gt.rect, 9.0f, 9.0f), &tClip))) {
             Microsoft::WRL::ComPtr<ID2D1Layer> tLayer;
             if (SUCCEEDED(rt_->CreateLayer(&tLayer))) {
                 rt_->PushLayer(D2D1::LayerParameters(D2D1::InfiniteRect(), tClip.Get()), tLayer.Get());
@@ -846,11 +932,11 @@ void ControlPanel::Paint() {
                 rt_->PopLayer();
             }
         }
-        solidBrush_->SetColor(isSelected ? Hex(th.accent) : (isHover ? Hex(th.borderHov) : Hex(th.border)));
-        rt_->DrawRoundedRectangle(D2D1::RoundedRect(gt.rect, 7.0f, 7.0f), solidBrush_.Get(), isSelected ? 2.2f : 1.0f);
+        solidBrush_->SetColor(isSelected ? Hex(th.accPhoto) : (isHover ? Hex(th.borderHov) : Hex(th.border, 0.7f)));
+        rt_->DrawRoundedRectangle(D2D1::RoundedRect(gt.rect, 9.0f, 9.0f), solidBrush_.Get(), isSelected ? 2.4f : 1.0f);
     }
 
-    // 5. 3-Column Real GPU Visual Effect Card Grid
+    // 5. 3-Column Real GPU Visual Effect Card Grid (Indigo Accent Section!)
     rt_->PushAxisAlignedClip(gridViewport_, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
     for (size_t i = 0; i < filteredShaders_.size(); ++i) {
         const int idx = static_cast<int>(i);
@@ -863,7 +949,7 @@ void ControlPanel::Paint() {
         ID2D1Bitmap* thumb = GetOrCreateShaderThumb(filteredShaders_[i]);
 
         Microsoft::WRL::ComPtr<ID2D1RoundedRectangleGeometry> cClip;
-        if (SUCCEEDED(d2dFactory_->CreateRoundedRectangleGeometry(D2D1::RoundedRect(cardRc, 10.0f, 10.0f), &cClip))) {
+        if (SUCCEEDED(d2dFactory_->CreateRoundedRectangleGeometry(D2D1::RoundedRect(cardRc, 12.0f, 12.0f), &cClip))) {
             Microsoft::WRL::ComPtr<ID2D1Layer> cLayer;
             if (SUCCEEDED(rt_->CreateLayer(&cLayer))) {
                 rt_->PushLayer(D2D1::LayerParameters(D2D1::InfiniteRect(), cClip.Get()), cLayer.Get());
@@ -875,7 +961,6 @@ void ControlPanel::Paint() {
                     rt_->FillRectangle(cardRc, solidBrush_.Get());
                 }
 
-                // Clean cinematic bottom gradient scrim for legible title
                 D2D1_GRADIENT_STOP scStops[2] = { { 0.0f, Hex(0x0B0C10, 0.0f) }, { 1.0f, Hex(0x0B0C10, 0.84f) } };
                 Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> scCol;
                 if (SUCCEEDED(rt_->CreateGradientStopCollection(scStops, 2, &scCol))) {
@@ -890,20 +975,20 @@ void ControlPanel::Paint() {
             }
         }
 
-        solidBrush_->SetColor(isActive ? Hex(th.accent) : (isHover ? Hex(th.borderHov) : Hex(th.border)));
-        rt_->DrawRoundedRectangle(D2D1::RoundedRect(cardRc, 10.0f, 10.0f), solidBrush_.Get(), isActive ? 2.4f : 1.0f);
+        solidBrush_->SetColor(isActive ? Hex(th.accGallery) : (isHover ? Hex(th.borderHov) : Hex(th.glassSpecular, lightTheme_ ? 0.85f : 0.16f)));
+        rt_->DrawRoundedRectangle(D2D1::RoundedRect(cardRc, 12.0f, 12.0f), solidBrush_.Get(), isActive ? 2.5f : 1.0f);
 
         const wchar_t* tagTxt = nullptr;
         uint32_t tagHex = 0xD1D5DB;
         GetShaderTag(filteredShaders_[i], tagTxt, tagHex);
         D2D1_RECT_F tagRc = D2D1::RectF(cardRc.right - 56.0f, cardRc.top + 8.0f, cardRc.right - 8.0f, cardRc.top + 25.0f);
-        fillRR(tagRc, 6.0f, Hex(0x0E1015, 0.72f), Hex(0xFFFFFF, 0.14f), 1.0f);
+        fillRR(tagRc, 8.0f, Hex(0x0E1015, 0.72f), Hex(0xFFFFFF, 0.18f), 1.0f);
         solidBrush_->SetColor(Hex(tagHex));
         rt_->DrawTextW(tagTxt, static_cast<UINT32>(wcslen(tagTxt)), fmtBadge_.Get(), tagRc, solidBrush_.Get());
 
         if (isActive) {
             fillRR(D2D1::RectF(cardRc.left + 8.0f, cardRc.top + 8.0f, cardRc.left + 22.0f, cardRc.top + 22.0f),
-                   7.0f, Hex(th.accent), Hex(0xFFFFFF, 0.90f), 1.5f);
+                   7.0f, Hex(th.accGallery), Hex(0xFFFFFF, 0.92f), 1.5f);
         }
 
         const std::wstring title = FormatFriendlyShaderName(filteredShaders_[i]);
@@ -927,13 +1012,18 @@ void ControlPanel::Paint() {
     const float ixL = inspectorRect_.left + 20.0f;
     const float ixR = inspectorRect_.right - 20.0f;
 
+    // Small Teal Accent dot next to Active Effect Title
+    solidBrush_->SetColor(Hex(th.accSliders));
+    rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(ixL + 4.0f, 82.0f), 4.0f, 4.0f), solidBrush_.Get());
+
     const std::wstring activeTitle = activeShaderPath_.empty()
         ? (tr ? L"Efekt Ayarlar\u0131" : L"Effect Settings")
         : FormatFriendlyShaderName(activeShaderPath_);
     solidBrush_->SetColor(Hex(th.text));
     rt_->DrawTextW(activeTitle.c_str(), static_cast<UINT32>(activeTitle.size()), fmtCardTitle_.Get(),
-                   D2D1::RectF(ixL, 68.0f, ixR - 220.0f, 96.0f), solidBrush_.Get());
+                   D2D1::RectF(ixL + 14.0f, 68.0f, ixR - 220.0f, 96.0f), solidBrush_.Get());
 
+    // 8 Sleek Liquid-Glass Teal Sliders (Distinct Teal Accent Section!)
     for (int i = 0; i < kNumSliders; ++i) {
         const auto& spec = kSliderSpecs[i];
         const float val = GetParamByIndex(i);
@@ -948,34 +1038,41 @@ void ControlPanel::Paint() {
 
         wchar_t valBuf[16] = {};
         swprintf(valBuf, ARRAYSIZE(valBuf), L"%.2f", val);
-        solidBrush_->SetColor(active ? Hex(th.text) : Hex(th.textSub));
+        solidBrush_->SetColor(active ? Hex(th.accSliders) : Hex(th.textSub));
         rt_->DrawTextW(valBuf, static_cast<UINT32>(wcslen(valBuf)), fmtValue_.Get(),
                        D2D1::RectF(trRect.right - 50.0f, trRect.top - 22.0f, trRect.right, trRect.top - 4.0f), solidBrush_.Get());
 
-        fillRR(trRect, 2.0f, Hex(th.trackBg), Hex(0, 0), 0.0f);
+        fillRR(trRect, 2.5f, Hex(th.trackBg, 0.85f), Hex(0, 0), 0.0f);
 
         const float fillW = norm * (trRect.right - trRect.left);
         if (fillW > 1.0f) {
             fillRR(D2D1::RectF(trRect.left, trRect.top, trRect.left + fillW, trRect.bottom),
-                   2.0f, Hex(active ? th.accentHov : th.accent), Hex(0, 0), 0.0f);
+                   2.5f, Hex(th.accSliders), Hex(0, 0), 0.0f);
         }
 
         const float kx = trRect.left + fillW;
         const float ky = (trRect.top + trRect.bottom) * 0.5f;
-        const float r = active ? 7.2f : 6.2f;
+        const float r = active ? 7.6f : 6.4f;
+        if (active) {
+            solidBrush_->SetColor(Hex(th.accSliders, 0.22f));
+            rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(kx, ky), r + 4.5f, r + 4.5f), solidBrush_.Get());
+        }
         solidBrush_->SetColor(Hex(0xFFFFFF));
         rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(kx, ky), r, r), solidBrush_.Get());
-        solidBrush_->SetColor(Hex(active ? th.accent : th.knobBorder));
-        rt_->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(kx, ky), r, r), solidBrush_.Get(), 1.5f);
+        solidBrush_->SetColor(Hex(active ? th.accSliders : th.knobBorder));
+        rt_->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(kx, ky), r, r), solidBrush_.Get(), 1.6f);
     }
 
-    solidBrush_->SetColor(Hex(th.border));
+    // Hairline + Violet Accent Section Header (Background & Color)
+    solidBrush_->SetColor(Hex(th.border, 0.65f));
     rt_->DrawLine(D2D1::Point2F(ixL, 498.0f), D2D1::Point2F(ixR, 498.0f), solidBrush_.Get(), 1.0f);
 
+    solidBrush_->SetColor(Hex(th.accColor));
+    rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(ixL + 3.5f, 513.0f), 3.5f, 3.5f), solidBrush_.Get());
     const wchar_t* bgSec = tr ? L"ARKA PLAN & RENK" : L"BACKGROUND & COLOR";
-    solidBrush_->SetColor(Hex(th.textMuted));
+    solidBrush_->SetColor(Hex(th.accColor));
     rt_->DrawTextW(bgSec, static_cast<UINT32>(wcslen(bgSec)), fmtSection_.Get(),
-                   D2D1::RectF(ixL, 504.0f, ixR, 522.0f), solidBrush_.Get());
+                   D2D1::RectF(ixL + 12.0f, 504.0f, ixR, 522.0f), solidBrush_.Get());
 
     for (int i = 0; i < kNumBgSwatches; ++i) {
         const auto& preset = kBgPresets[i];
@@ -990,74 +1087,98 @@ void ControlPanel::Paint() {
             if (SUCCEEDED(rt_->CreateLinearGradientBrush(
                     D2D1::LinearGradientBrushProperties(D2D1::Point2F(sr.left, sr.top), D2D1::Point2F(sr.right, sr.bottom)),
                     swCol.Get(), &swBr))) {
-                rt_->FillRoundedRectangle(D2D1::RoundedRect(sr, 5.0f, 5.0f), swBr.Get());
+                rt_->FillRoundedRectangle(D2D1::RoundedRect(sr, 7.0f, 7.0f), swBr.Get());
             }
         }
-        solidBrush_->SetColor(isSelected ? Hex(th.accent) : (isHover ? Hex(th.borderHov) : Hex(th.border)));
-        rt_->DrawRoundedRectangle(D2D1::RoundedRect(sr, 5.0f, 5.0f), solidBrush_.Get(), isSelected ? 2.2f : 1.0f);
+        solidBrush_->SetColor(isSelected ? Hex(th.accColor) : (isHover ? Hex(th.borderHov) : Hex(th.border, 0.7f)));
+        rt_->DrawRoundedRectangle(D2D1::RoundedRect(sr, 7.0f, 7.0f), solidBrush_.Get(), isSelected ? 2.2f : 1.0f);
     }
 
-    solidBrush_->SetColor(Hex(th.border));
+    // Hairline + Warm Amber Accent Section Header (Desktop & Performance)
+    solidBrush_->SetColor(Hex(th.border, 0.65f));
     rt_->DrawLine(D2D1::Point2F(ixL, 596.0f), D2D1::Point2F(ixR, 596.0f), solidBrush_.Get(), 1.0f);
 
+    solidBrush_->SetColor(Hex(th.accClock));
+    rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(ixL + 3.5f, 610.0f), 3.5f, 3.5f), solidBrush_.Get());
     const wchar_t* sysSec = tr ? L"MASA\u00DCST\u00DC & PERFORMANS" : L"DESKTOP & PERFORMANCE";
-    solidBrush_->SetColor(Hex(th.textMuted));
+    solidBrush_->SetColor(Hex(th.accClock));
     rt_->DrawTextW(sysSec, static_cast<UINT32>(wcslen(sysSec)), fmtSection_.Get(),
-                   D2D1::RectF(ixL, 601.0f, ixR, 618.0f), solidBrush_.Get());
+                   D2D1::RectF(ixL + 12.0f, 601.0f, ixR, 618.0f), solidBrush_.Get());
 
-    // 7. All Buttons
+    // 7. All Sleek Liquid-Glass Pill Buttons (Section-Specific Accent Colors!)
     for (const auto& btn : buttons_) {
         const bool isHover = (btn.id == hoveredButton_);
         const bool isPress = (btn.id == pressedButton_);
 
-        bool isSelectedToggle = false;
-        if ((btn.id == ButtonId::Fps30 && fps == FpsMode::Fps30) ||
-            (btn.id == ButtonId::Fps60 && fps == FpsMode::Fps60) ||
-            (btn.id == ButtonId::FpsVSync && fps == FpsMode::VSync) ||
-            (btn.id == ButtonId::TabAll && activeTab_ == FilterTab::All) ||
-            (btn.id == ButtonId::TabPhoto && activeTab_ == FilterTab::Photo) ||
-            (btn.id == ButtonId::TabShaders && activeTab_ == FilterTab::Shaders)) {
-            isSelectedToggle = true;
-        }
+        const bool isFpsSel = (btn.id == ButtonId::Fps30 && fps == FpsMode::Fps30) ||
+                              (btn.id == ButtonId::Fps60 && fps == FpsMode::Fps60) ||
+                              (btn.id == ButtonId::FpsVSync && fps == FpsMode::VSync);
+        const bool isTabSel = (btn.id == ButtonId::TabAll && activeTab_ == FilterTab::All) ||
+                              (btn.id == ButtonId::TabPhoto && activeTab_ == FilterTab::Photo) ||
+                              (btn.id == ButtonId::TabShaders && activeTab_ == FilterTab::Shaders);
 
-        const float radius = 7.0f;
+        const float radius = (btn.rect.bottom - btn.rect.top) * 0.44f; // Sleek capsule pill corners
         bool useWhiteText = false;
+
         if (btn.id == ButtonId::PickBgColorA || btn.id == ButtonId::PickBgColorB) {
             const COLORREF c = (btn.id == ButtonId::PickBgColorA) ? params_.bgColorA : params_.bgColorB;
-            fillRR(btn.rect, radius, ColorRefToD2D(c, 1.0f), isHover ? Hex(th.borderHov) : Hex(th.border), 1.0f);
-        } else if (btn.id == ButtonId::AutoStartToggle) {
-            fillRR(btn.rect, radius,
-                   isPress ? Hex(th.controlPrs) : (isHover ? Hex(th.controlHov) : Hex(th.canvas)),
-                   autoStart ? Hex(th.green, 0.65f) : Hex(th.border), 1.0f);
-        } else if (btn.id == ButtonId::ColorShiftToggle) {
-            fillRR(btn.rect, radius,
-                   params_.colorShiftEnabled ? Hex(th.accent, 0.16f) : (isHover ? Hex(th.controlHov) : Hex(th.control)),
-                   params_.colorShiftEnabled ? Hex(th.accent) : Hex(th.border), 1.0f);
-        } else if (btn.id == ButtonId::ClockToggle) {
-            const bool clkOn = callbacks_.isClockEnabled ? callbacks_.isClockEnabled() : false;
-            fillRR(btn.rect, radius,
-                   clkOn ? Hex(th.accent, 0.16f) : (isHover ? Hex(th.controlHov) : Hex(th.control)),
-                   clkOn ? Hex(th.accent) : Hex(th.border), 1.0f);
-        } else if (btn.primary || isSelectedToggle) {
-            fillRR(btn.rect, radius,
-                   isPress ? Hex(th.accentPrs) : (isHover ? Hex(th.accentHov) : Hex(th.accent)),
-                   Hex(0x60A5FA, 0.35f), 1.0f);
+            fillGlassPill(btn.rect, radius, ColorRefToD2D(c, 1.0f), isHover ? Hex(th.borderHov) : Hex(th.border, 0.8f), 1.0f);
+        } else if (btn.id == ButtonId::SelectPhoto) {
+            // Coral-Rose primary button for Photo section
+            fillGlassPill(btn.rect, radius,
+                          Hex(th.accPhoto, isPress ? 0.82f : (isHover ? 1.0f : 0.90f)),
+                          Hex(0xFFFFFF, 0.35f), 1.0f);
             useWhiteText = true;
+        } else if (btn.id == ButtonId::NewShader) {
+            // Teal-Emerald primary button for New Custom Shader
+            fillGlassPill(btn.rect, radius,
+                          Hex(th.accSliders, isPress ? 0.82f : (isHover ? 1.0f : 0.90f)),
+                          Hex(0xFFFFFF, 0.35f), 1.0f);
+            useWhiteText = true;
+        } else if (isTabSel) {
+            // Indigo accent for Gallery tabs
+            fillGlassPill(btn.rect, radius,
+                          Hex(th.accGallery, isPress ? 0.82f : (isHover ? 1.0f : 0.92f)),
+                          Hex(0xFFFFFF, 0.35f), 1.0f);
+            useWhiteText = true;
+        } else if (isFpsSel) {
+            // Emerald accent for active FPS mode
+            fillGlassPill(btn.rect, radius,
+                          Hex(th.accFps, isPress ? 0.82f : (isHover ? 1.0f : 0.92f)),
+                          Hex(0xFFFFFF, 0.35f), 1.0f);
+            useWhiteText = true;
+        } else if (btn.id == ButtonId::ColorShiftToggle) {
+            // Violet accent for Color Shift toggle
+            fillGlassPill(btn.rect, radius,
+                          params_.colorShiftEnabled ? Hex(th.accColor, 0.24f) : Hex(isHover ? th.controlHov : th.control, 0.82f),
+                          params_.colorShiftEnabled ? Hex(th.accColor) : Hex(th.border, 0.8f), 1.1f);
+        } else if (btn.id == ButtonId::ClockToggle) {
+            // Warm Amber accent for Clock Widget toggle
+            const bool clkOn = callbacks_.isClockEnabled ? callbacks_.isClockEnabled() : false;
+            fillGlassPill(btn.rect, radius,
+                          clkOn ? Hex(th.accClock, 0.22f) : Hex(isHover ? th.controlHov : th.control, 0.82f),
+                          clkOn ? Hex(th.accClock) : Hex(th.border, 0.8f), 1.1f);
+        } else if (btn.id == ButtonId::AutoStartToggle) {
+            // Emerald border when Auto-Start is active
+            fillGlassPill(btn.rect, radius,
+                          Hex(isPress ? th.controlPrs : (isHover ? th.controlHov : th.surface), 0.78f),
+                          autoStart ? Hex(th.accFps, 0.75f) : Hex(th.border, 0.8f), 1.1f);
         } else {
-            fillRR(btn.rect, radius,
-                   isPress ? Hex(th.controlPrs) : (isHover ? Hex(th.controlHov) : Hex(btn.subtle ? th.canvas : th.control)),
-                   isHover ? Hex(th.borderHov) : Hex(th.border), 1.0f);
+            // Sleek translucent Liquid Glass neutral button
+            fillGlassPill(btn.rect, radius,
+                          Hex(isPress ? th.controlPrs : (isHover ? th.controlHov : (btn.subtle ? th.surface : th.control)), 0.78f),
+                          isHover ? Hex(th.borderHov) : Hex(th.glassSpecular, lightTheme_ ? 0.85f : 0.18f), 1.0f);
         }
 
         const wchar_t* text = ButtonLabel(btn.id, paused, autoStart);
         if (btn.id == ButtonId::PickBgColorA || btn.id == ButtonId::PickBgColorB) {
             const COLORREF c = (btn.id == ButtonId::PickBgColorA) ? params_.bgColorA : params_.bgColorB;
             const float luma = 0.299f * GetRValue(c) + 0.587f * GetGValue(c) + 0.114f * GetBValue(c);
-            solidBrush_->SetColor(luma > 155.0f ? Hex(0x111827) : Hex(0xFFFFFF));
+            solidBrush_->SetColor(luma > 155.0f ? Hex(0x0F172A) : Hex(0xFFFFFF));
         } else if (useWhiteText) {
             solidBrush_->SetColor(Hex(0xFFFFFF));
         } else if (btn.id == ButtonId::ExitApp) {
-            solidBrush_->SetColor(isHover ? Hex(0xEF4444) : Hex(th.textSub));
+            solidBrush_->SetColor(isHover ? Hex(th.accPhoto) : Hex(th.textSub));
         } else {
             solidBrush_->SetColor(Hex(th.text));
         }
@@ -1065,10 +1186,10 @@ void ControlPanel::Paint() {
         rt_->DrawTextW(text, static_cast<UINT32>(wcslen(text)), tf, btn.rect, solidBrush_.Get());
     }
 
-    // 8. Clean Bottom Status Footer
-    solidBrush_->SetColor(Hex(th.surface));
+    // 8. Clean Liquid Glass Footer
+    solidBrush_->SetColor(Hex(th.surface, th.surfaceAlpha));
     rt_->FillRectangle(D2D1::RectF(0, 758.0f, static_cast<float>(kClientW), static_cast<float>(kClientH)), solidBrush_.Get());
-    solidBrush_->SetColor(Hex(th.border));
+    solidBrush_->SetColor(Hex(th.border, 0.65f));
     rt_->DrawLine(D2D1::Point2F(0, 758.0f), D2D1::Point2F(static_cast<float>(kClientW), 758.0f), solidBrush_.Get(), 1.0f);
 
     const wchar_t* footLeft = L"LIVEDESK PLUS  \u00B7  v1.2  \u00B7  DirectX 11";
@@ -1080,7 +1201,7 @@ void ControlPanel::Paint() {
     rt_->DrawTextW(L"Hakan GERMAN  \u00B7", 15, fmtValue_.Get(),
                    D2D1::RectF(880.0f, 760.0f, 1058.0f, 788.0f), solidBrush_.Get());
 
-    solidBrush_->SetColor(hoveredWebsite_ ? Hex(th.accentHov) : Hex(th.accent));
+    solidBrush_->SetColor(hoveredWebsite_ ? Hex(th.accPhoto) : Hex(th.accGallery));
     rt_->DrawTextW(L"www.markadestek.com", 19, fmtValue_.Get(), websiteLinkRect_, solidBrush_.Get());
     if (hoveredWebsite_) {
         rt_->DrawLine(D2D1::Point2F(websiteLinkRect_.left + 12.0f, websiteLinkRect_.bottom - 2.0f),
