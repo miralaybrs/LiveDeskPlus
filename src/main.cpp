@@ -10,10 +10,12 @@
 #include <string>
 #include <vector>
 
+#include "core/ConfigManager.h"
 #include "core/ControlPanel.h"
 #include "core/DesktopWindow.h"
 #include "core/PerformanceGuard.h"
 #include "core/TrayIcon.h"
+#include "graphics/ClockOverlay.h"
 #include "graphics/DX11Renderer.h"
 #include "graphics/ShaderManager.h"
 #include "graphics/TextureLoader.h"
@@ -367,39 +369,76 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
     lse::ShaderManager shaderManager;
     shaderManager.Initialize(renderer.GetDevice(), shaderDir);
 
-    // Load default photo: first bundled preset wallpaper (or current Windows wallpaper / fallback)
+    // Load persisted configuration (global state + per-shader saved parameters)
+    lse::ConfigManager configManager;
+    lse::AppConfig appConfig;
+    configManager.Load(appConfig);
+    bool configDirty = false;
+    float configSaveCooldown = 0.0f;
+
+    // Initialize Direct2D -> DX11 desktop Clock & Date overlay
+    lse::ClockOverlay clockOverlay;
+    clockOverlay.Initialize(renderer.GetDevice());
+
+    // Load background photo + previous photo slot for silky 1.5s GPU crossfade slideshow
     lse::LoadedTexture backgroundTexture;
+    lse::LoadedTexture prevBackgroundTexture;
+    float photoBlend = 1.0f;
+    float slideshowElapsedSec = 0.0f;
+    size_t slideshowIndex = 0;
+
     lse::TextureLoader::CreateFallbackTexture(renderer.GetDevice(), renderer.GetContext(), backgroundTexture);
-    auto loadPhoto = [&](const std::filesystem::path& photoPath) {
+    auto loadPhoto = [&](const std::filesystem::path& photoPath, bool withCrossfade = true) {
         lse::LoadedTexture loaded;
         if (lse::TextureLoader::LoadFromFile(renderer.GetDevice(), renderer.GetContext(), photoPath, loaded)) {
+            if (withCrossfade && backgroundTexture.srv) {
+                prevBackgroundTexture = std::move(backgroundTexture);
+                photoBlend = 0.0f;
+            } else {
+                prevBackgroundTexture = {};
+                photoBlend = 1.0f;
+            }
             backgroundTexture = std::move(loaded);
-            renderer.ClearHistory();
+            appConfig.activePhotoPath = photoPath.wstring();
+            configDirty = true;
             return true;
         }
         return false;
     };
+
     const auto presetWallpapers = EnumeratePresetWallpapers(wallpaperDir);
-    if (!presetWallpapers.empty()) {
-        loadPhoto(presetWallpapers.front());
-    } else {
+    bool photoLoaded = false;
+    if (!appConfig.activePhotoPath.empty()) {
+        photoLoaded = loadPhoto(appConfig.activePhotoPath, false);
+    }
+    if (!photoLoaded && !presetWallpapers.empty()) {
+        photoLoaded = loadPhoto(presetWallpapers.front(), false);
+    }
+    if (!photoLoaded) {
         const auto currentWallpaper = GetCurrentWindowsWallpaperPath();
         if (!currentWallpaper.empty()) {
-            loadPhoto(currentWallpaper);
+            loadPhoto(currentWallpaper, false);
         }
     }
 
-    // Load default startup shader: 06_photo_water_ripples.hlsl (with wallpaper_01.jpg already loaded)
+    // Load saved active shader (or default 06_photo_water_ripples.hlsl)
     const auto initialShaders = shaderManager.EnumerateShaders();
+    std::wstring activeShaderKey;
     if (!initialShaders.empty()) {
-        std::filesystem::path defaultShader = initialShaders.front();
+        std::filesystem::path targetShader = initialShaders.front();
+        const std::wstring desired = appConfig.activeShaderName.empty()
+            ? L"06_photo_water_ripples.hlsl"
+            : appConfig.activeShaderName;
         for (const auto& s : initialShaders) {
-            if (s.filename().wstring() == L"06_photo_water_ripples.hlsl") {
-                defaultShader = s;
+            if (s.filename().wstring() == desired) {
+                targetShader = s;
                 break;
             }
         }
-        shaderManager.LoadShader(defaultShader);
+        if (shaderManager.LoadShader(targetShader)) {
+            activeShaderKey = targetShader.filename().wstring();
+            appConfig.activeShaderName = activeShaderKey;
+        }
     }
 
     lse::MouseTracker mouseTracker;
@@ -412,8 +451,22 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
     bool running = true;
     bool manualPaused = false;
     bool wasPaused = false;
-    lse::FpsMode fpsMode = lse::FpsMode::Fps60;
-    lse::EffectParams effectParams{};
+    lse::FpsMode fpsMode = appConfig.fpsMode;
+    lse::EffectParams effectParams = appConfig.shaderParams[activeShaderKey];
+
+    auto selectShaderWithPerEffectSettings = [&](const std::filesystem::path& path) {
+        if (!activeShaderKey.empty()) {
+            appConfig.shaderParams[activeShaderKey] = effectParams;
+        }
+        if (shaderManager.LoadShader(path)) {
+            renderer.ClearHistory();
+            activeShaderKey = path.filename().wstring();
+            appConfig.activeShaderName = activeShaderKey;
+            effectParams = appConfig.shaderParams[activeShaderKey];
+            configManager.Save(appConfig);
+            configDirty = false;
+        }
+    };
 
     lse::ControlPanel controlPanel;
 
@@ -425,16 +478,12 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
         return shaderManager.GetActiveShaderPath();
     };
     panelCallbacks.onSelectShader = [&](const std::filesystem::path& path) {
-        if (shaderManager.LoadShader(path)) {
-            renderer.ClearHistory();
-        }
+        selectShaderWithPerEffectSettings(path);
     };
     panelCallbacks.onCreateCustomShader = [&]() {
         const auto created = CreateNewCustomShader(shaderDir);
         if (!created.empty()) {
-            if (shaderManager.LoadShader(created)) {
-                renderer.ClearHistory();
-            }
+            selectShaderWithPerEffectSettings(created);
             OpenFileInEditor(created);
         }
     };
@@ -444,26 +493,67 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
     panelCallbacks.onSelectPhoto = [&]() {
         const auto picked = OpenPhotoFileDialog();
         if (!picked.empty()) {
-            loadPhoto(picked);
+            loadPhoto(picked, true);
+            slideshowElapsedSec = 0.0f;
+            configManager.Save(appConfig);
+            configDirty = false;
         }
     };
     panelCallbacks.onUseDesktopWallpaper = [&]() {
         const auto wp = GetCurrentWindowsWallpaperPath();
         if (!wp.empty()) {
-            loadPhoto(wp);
+            loadPhoto(wp, true);
+            slideshowElapsedSec = 0.0f;
+            configManager.Save(appConfig);
+            configDirty = false;
         }
     };
     panelCallbacks.getPresetWallpapers = [&]() {
         return EnumeratePresetWallpapers(wallpaperDir);
     };
     panelCallbacks.onSelectPresetWallpaper = [&](const std::filesystem::path& path) {
-        loadPhoto(path);
+        loadPhoto(path, true);
+        slideshowElapsedSec = 0.0f;
+        configManager.Save(appConfig);
+        configDirty = false;
     };
     panelCallbacks.isAutoStartEnabled = []() {
         return IsAutoStartEnabled();
     };
     panelCallbacks.onToggleAutoStart = []() {
         SetAutoStartEnabled(!IsAutoStartEnabled());
+    };
+    panelCallbacks.isClockEnabled = [&]() {
+        return appConfig.clockEnabled;
+    };
+    panelCallbacks.onToggleClock = [&]() {
+        appConfig.clockEnabled = !appConfig.clockEnabled;
+        configManager.Save(appConfig);
+    };
+    panelCallbacks.getClockPosition = [&]() {
+        return appConfig.clockPosition;
+    };
+    panelCallbacks.onCycleClockPosition = [&]() {
+        appConfig.clockPosition = (appConfig.clockPosition + 1) % 4;
+        configManager.Save(appConfig);
+    };
+    panelCallbacks.getSlideshowMinutes = [&]() {
+        return appConfig.slideshowMinutes;
+    };
+    panelCallbacks.onCycleSlideshow = [&]() {
+        if (appConfig.slideshowMinutes <= 0) appConfig.slideshowMinutes = 1;
+        else if (appConfig.slideshowMinutes == 1) appConfig.slideshowMinutes = 5;
+        else if (appConfig.slideshowMinutes == 5) appConfig.slideshowMinutes = 15;
+        else appConfig.slideshowMinutes = 0;
+        slideshowElapsedSec = 0.0f;
+        configManager.Save(appConfig);
+    };
+    panelCallbacks.isTurkishLanguage = [&]() {
+        return appConfig.langTurkish;
+    };
+    panelCallbacks.onLanguageChanged = [&](bool isTr) {
+        appConfig.langTurkish = isTr;
+        configManager.Save(appConfig);
     };
     panelCallbacks.getActivePhotoName = [&]() -> std::wstring {
         if (backgroundTexture.isCustomPhoto && !backgroundTexture.sourcePath.empty()) {
@@ -482,6 +572,8 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
     };
     panelCallbacks.onSelectFpsMode = [&](lse::FpsMode mode) {
         fpsMode = mode;
+        appConfig.fpsMode = mode;
+        configManager.Save(appConfig);
     };
     panelCallbacks.isManualPaused = [&]() {
         return manualPaused;
@@ -499,6 +591,11 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
     };
     panelCallbacks.onParamsChanged = [&](const lse::EffectParams& updated) {
         effectParams = updated;
+        if (!activeShaderKey.empty()) {
+            appConfig.shaderParams[activeShaderKey] = updated;
+        }
+        configDirty = true;
+        configSaveCooldown = 0.8f; // Debounced save so dragging sliders never stutters
     };
     panelCallbacks.onExit = [&]() {
         running = false;
@@ -557,6 +654,43 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
         const float dt = frameLimiter.BeginFrame();
         elapsedTime += dt;
 
+        // Debounced config save after slider drags
+        if (configDirty) {
+            configSaveCooldown -= dt;
+            if (configSaveCooldown <= 0.0f) {
+                configManager.Save(appConfig);
+                configDirty = false;
+            }
+        }
+
+        // Smooth 1.5-second photo crossfade advance
+        if (photoBlend < 1.0f) {
+            photoBlend = std::min(1.0f, photoBlend + dt / 1.5f);
+        }
+
+        // Automatic wallpaper slideshow timer
+        if (appConfig.slideshowMinutes > 0) {
+            slideshowElapsedSec += dt;
+            if (slideshowElapsedSec >= static_cast<float>(appConfig.slideshowMinutes * 60)) {
+                slideshowElapsedSec = 0.0f;
+                const auto slides = EnumeratePresetWallpapers(wallpaperDir);
+                if (slides.size() > 1) {
+                    slideshowIndex = (slideshowIndex + 1) % slides.size();
+                    if (slides[slideshowIndex] == backgroundTexture.sourcePath) {
+                        slideshowIndex = (slideshowIndex + 1) % slides.size();
+                    }
+                    if (loadPhoto(slides[slideshowIndex], true) && controlPanel.IsVisible()) {
+                        controlPanel.RefreshState();
+                    }
+                }
+            }
+        }
+
+        // Update desktop Clock & Date GPU texture (only redraws once per minute)
+        if (appConfig.clockEnabled) {
+            clockOverlay.UpdateIfNeeded(renderer.GetContext(), appConfig.langTurkish);
+        }
+
         // Hot-reload active .hlsl / common.hlsli if modified on disk (~500ms poll interval)
         shaderManager.CheckHotReload();
 
@@ -603,14 +737,48 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
         constants.iBgColorB[0] = static_cast<float>(GetRValue(effectParams.bgColorB)) / 255.0f;
         constants.iBgColorB[1] = static_cast<float>(GetGValue(effectParams.bgColorB)) / 255.0f;
         constants.iBgColorB[2] = static_cast<float>(GetBValue(effectParams.bgColorB)) / 255.0f;
-        constants.iBgColorB[3] = 1.0f;
+        constants.iBgColorB[3] = photoBlend;
+
+        // Compute desktop Clock UV rect based on user's chosen corner/center position
+        float clockUvRect[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+        ID3D11ShaderResourceView* clockSrv = nullptr;
+        if (appConfig.clockEnabled && clockOverlay.GetSRV()) {
+            const float rw = static_cast<float>(std::max<UINT>(1, renderer.GetWidth()));
+            const float rh = static_cast<float>(std::max<UINT>(1, renderer.GetHeight()));
+            const float cw = static_cast<float>(clockOverlay.GetWidth()) / rw;
+            const float ch = static_cast<float>(clockOverlay.GetHeight()) / rh;
+            const float mx = 42.0f / rw;
+            const float my = 42.0f / rh;
+            const float botMargin = 86.0f / rh; // Clear Windows taskbar
+
+            float x0 = 1.0f - mx - cw;
+            float y0 = my;
+            if (appConfig.clockPosition == 1) {        // Center
+                x0 = 0.5f - cw * 0.5f;
+                y0 = 0.16f;
+            } else if (appConfig.clockPosition == 2) { // Bottom-Left
+                x0 = mx;
+                y0 = 1.0f - botMargin - ch;
+            } else if (appConfig.clockPosition == 3) { // Bottom-Right
+                x0 = 1.0f - mx - cw;
+                y0 = 1.0f - botMargin - ch;
+            }
+            clockUvRect[0] = x0;
+            clockUvRect[1] = y0;
+            clockUvRect[2] = x0 + cw;
+            clockUvRect[3] = y0 + ch;
+            clockSrv = clockOverlay.GetSRV();
+        }
 
         const bool useVSync = (fpsMode == lse::FpsMode::VSync);
         renderer.RenderFrame(
             shaderManager.GetActivePixelShader(),
             constants,
             useVSync,
-            backgroundTexture.srv.Get()
+            backgroundTexture.srv.Get(),
+            prevBackgroundTexture.srv.Get(),
+            clockSrv,
+            clockUvRect
         );
 
         if (fpsMode == lse::FpsMode::Fps30) {
@@ -620,8 +788,15 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
         }
     }
 
+    // Save latest per-shader settings before clean shutdown
+    if (!activeShaderKey.empty()) {
+        appConfig.shaderParams[activeShaderKey] = effectParams;
+    }
+    configManager.Save(appConfig);
+
     // Clean shutdown in reverse dependency order
     audioAnalyzer.Stop();
+    clockOverlay.Shutdown();
     controlPanel.Destroy();
     trayIcon.Destroy();
     renderer.Shutdown();

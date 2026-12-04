@@ -22,7 +22,12 @@ VSOut main(uint id : SV_VertexID) {
 )";
 
 constexpr const char* kBlitPSCode = R"(
-Texture2D srcTex : register(t0);
+cbuffer OverlayParams : register(b1) {
+    float4 clockRect; // xy = minUV, zw = maxUV; z <= x disables overlay
+};
+
+Texture2D srcTex   : register(t0);
+Texture2D clockTex : register(t1);
 SamplerState srcSampler : register(s0);
 
 struct PSIn {
@@ -31,8 +36,16 @@ struct PSIn {
 };
 
 float4 main(PSIn input) : SV_Target {
-    float4 col = srcTex.Sample(srcSampler, input.uv);
-    return float4(saturate(col.rgb), 1.0f);
+    float3 col = saturate(srcTex.Sample(srcSampler, input.uv).rgb);
+    if (clockRect.z > clockRect.x &&
+        input.uv.x >= clockRect.x && input.uv.x <= clockRect.z &&
+        input.uv.y >= clockRect.y && input.uv.y <= clockRect.w) {
+        float2 cuv = (input.uv - clockRect.xy) / (clockRect.zw - clockRect.xy);
+        float4 clk = clockTex.Sample(srcSampler, cuv);
+        // clockTex is premultiplied BGRA from Direct2D
+        col = col * (1.0f - clk.a) + clk.rgb;
+    }
+    return float4(saturate(col), 1.0f);
 }
 )";
 
@@ -220,7 +233,7 @@ bool DX11Renderer::CreatePipelineResources() {
         }
     }
 
-    // 3. Dynamic Constant Buffer (b0)
+    // 3. Dynamic Constant Buffers (b0 = ShaderConstants, b1 = OverlayParams)
     {
         D3D11_BUFFER_DESC cbd{};
         cbd.ByteWidth = sizeof(ShaderConstants);
@@ -228,6 +241,10 @@ bool DX11Renderer::CreatePipelineResources() {
         cbd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
         cbd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
         if (FAILED(device_->CreateBuffer(&cbd, nullptr, &constantBuffer_))) {
+            return false;
+        }
+        cbd.ByteWidth = 16;
+        if (FAILED(device_->CreateBuffer(&cbd, nullptr, &overlayBuffer_))) {
             return false;
         }
     }
@@ -285,7 +302,10 @@ void DX11Renderer::RenderFrame(
     ID3D11PixelShader* activePixelShader,
     const ShaderConstants& constants,
     bool vsync,
-    ID3D11ShaderResourceView* backgroundSRV) {
+    ID3D11ShaderResourceView* backgroundSRV,
+    ID3D11ShaderResourceView* backgroundPrevSRV,
+    ID3D11ShaderResourceView* clockSRV,
+    const float clockUvRect[4]) {
     if (!context_ || !swapChain_ || !backBufferRTV_) {
         return;
     }
@@ -297,6 +317,16 @@ void DX11Renderer::RenderFrame(
         context_->Unmap(constantBuffer_.Get(), 0);
     }
 
+    // Update overlay buffer (b1)
+    float rectData[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+    if (clockSRV && clockUvRect) {
+        std::memcpy(rectData, clockUvRect, sizeof(rectData));
+    }
+    if (SUCCEEDED(context_->Map(overlayBuffer_.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped))) {
+        std::memcpy(mapped.pData, rectData, sizeof(rectData));
+        context_->Unmap(overlayBuffer_.Get(), 0);
+    }
+
     D3D11_VIEWPORT vp{};
     vp.TopLeftX = 0.0f;
     vp.TopLeftY = 0.0f;
@@ -305,42 +335,46 @@ void DX11Renderer::RenderFrame(
     vp.MinDepth = 0.0f;
     vp.MaxDepth = 1.0f;
 
-    ID3D11ShaderResourceView* nullSRVs[2] = { nullptr, nullptr };
+    ID3D11ShaderResourceView* nullSRVs[3] = { nullptr, nullptr, nullptr };
     ID3D11SamplerState* sampler = linearClampSampler_.Get();
-    ID3D11Buffer* cb = constantBuffer_.Get();
+    ID3D11Buffer* cbs[2] = { constantBuffer_.Get(), overlayBuffer_.Get() };
 
     context_->IASetInputLayout(nullptr);
     context_->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
     context_->VSSetShader(fullscreenVS_.Get(), nullptr, 0);
     context_->RSSetViewports(1, &vp);
     context_->PSSetSamplers(0, 1, &sampler);
-    context_->PSSetConstantBuffers(0, 1, &cb);
+    context_->PSSetConstantBuffers(0, 2, cbs);
 
     if (activePixelShader) {
-        // Pass 1: Render active shader into PingPong write RTV while reading iPrevFrame (t0) and iBackground (t1)
+        // Pass 1: Render active shader into PingPong write RTV while reading t0=iPrevFrame, t1=iBackground, t2=iBackgroundPrev
         ID3D11RenderTargetView* writeRTV = pingPong_.GetWriteRTV();
-        ID3D11ShaderResourceView* pass1SRVs[2] = { pingPong_.GetReadSRV(), backgroundSRV };
+        ID3D11ShaderResourceView* pass1SRVs[3] = {
+            pingPong_.GetReadSRV(),
+            backgroundSRV,
+            backgroundPrevSRV ? backgroundPrevSRV : backgroundSRV
+        };
 
-        context_->PSSetShaderResources(0, 2, nullSRVs);
+        context_->PSSetShaderResources(0, 3, nullSRVs);
         context_->OMSetRenderTargets(1, &writeRTV, nullptr);
-        context_->PSSetShaderResources(0, 2, pass1SRVs);
+        context_->PSSetShaderResources(0, 3, pass1SRVs);
         context_->PSSetShader(activePixelShader, nullptr, 0);
         context_->Draw(3, 0);
 
         // Unbind SRVs and RTV before pass 2 to prevent D3D11 resource hazards
-        context_->PSSetShaderResources(0, 2, nullSRVs);
+        context_->PSSetShaderResources(0, 3, nullSRVs);
         context_->OMSetRenderTargets(0, nullptr, nullptr);
 
-        // Pass 2: Blit newly rendered PingPong texture to SwapChain backbuffer
+        // Pass 2: Blit newly rendered PingPong texture + composite optional ClockOverlay to SwapChain backbuffer
         ID3D11RenderTargetView* bbRTV = backBufferRTV_.Get();
-        ID3D11ShaderResourceView* presentSRV = pingPong_.GetWriteSRV();
+        ID3D11ShaderResourceView* pass2SRVs[2] = { pingPong_.GetWriteSRV(), clockSRV };
 
         context_->OMSetRenderTargets(1, &bbRTV, nullptr);
-        context_->PSSetShaderResources(0, 1, &presentSRV);
+        context_->PSSetShaderResources(0, 2, pass2SRVs);
         context_->PSSetShader(blitPS_.Get(), nullptr, 0);
         context_->Draw(3, 0);
 
-        context_->PSSetShaderResources(0, 1, nullSRVs);
+        context_->PSSetShaderResources(0, 2, nullSRVs);
 
         // Swap ping-pong buffers for the next frame
         pingPong_.Swap();
@@ -361,6 +395,7 @@ void DX11Renderer::Shutdown() {
     }
     pingPong_.Release();
     linearClampSampler_.Reset();
+    overlayBuffer_.Reset();
     constantBuffer_.Reset();
     blitPS_.Reset();
     fullscreenVS_.Reset();

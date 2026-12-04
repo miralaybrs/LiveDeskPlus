@@ -15,9 +15,10 @@ cbuffer ShaderUniforms : register(b0) {
     float4 iBgColorB;       // rgb = custom bg gradient color B
 };
 
-Texture2D    iPrevFrame  : register(t0);
-Texture2D    iBackground : register(t1);
-SamplerState iSampler    : register(s0);
+Texture2D    iPrevFrame      : register(t0);
+Texture2D    iBackground     : register(t1);
+Texture2D    iBackgroundPrev : register(t2);
+SamplerState iSampler        : register(s0);
 
 struct PSIn {
     float4 pos : SV_Position;
@@ -94,6 +95,18 @@ float3 HueShift(float3 col, float shift) {
 float3 BgGradient(float2 uv) {
     float t = saturate(uv.y * 0.72f + uv.x * 0.28f);
     return lerp(iBgColorA.rgb, iBgColorB.rgb, t);
+}
+
+// Samples active photo with automatic smooth slideshow crossfade (iBgColorB.w = blend 0..1)
+float4 SamplePhoto(float2 uv, float mipLevel) {
+    float2 cuv = saturate(uv);
+    float4 result = iBackground.SampleLevel(iSampler, cuv, mipLevel);
+    float blend = saturate(iBgColorB.w);
+    if (blend < 0.999f) {
+        float4 prev = iBackgroundPrev.SampleLevel(iSampler, cuv, mipLevel);
+        result = lerp(prev, result, blend);
+    }
+    return result;
 }
 
 #endif // LSE_COMMON_HLSLI

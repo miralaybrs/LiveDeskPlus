@@ -162,7 +162,7 @@ bool TrayIcon::AddTrayIcon() {
     nid_.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
     nid_.uCallbackMessage = kTrayCallbackMsg;
     nid_.hIcon = customIcon_ ? customIcon_ : LoadIconW(nullptr, IDI_APPLICATION);
-    wcsncpy(nid_.szTip, L"LIVEDESK PLUS v1.0", ARRAYSIZE(nid_.szTip) - 1);
+    wcsncpy(nid_.szTip, L"LIVEDESK PLUS v1.1", ARRAYSIZE(nid_.szTip) - 1);
 
     iconAdded_ = Shell_NotifyIconW(NIM_ADD, &nid_) != FALSE;
     return iconAdded_;

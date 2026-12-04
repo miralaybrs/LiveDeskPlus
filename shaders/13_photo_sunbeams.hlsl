@@ -43,7 +43,7 @@ float4 main(PSIn input) : SV_Target {
     // 1. Sample user's photo cleanly with original colors & gentle breathing
     float zoom = 0.985f - 0.008f * sin(t * 0.35f);
     float2 bgUV = (CoverUV(uv) - 0.5f) * zoom + 0.5f;
-    float3 col = iBackground.SampleLevel(iSampler, saturate(bgUV), 0.0f).rgb;
+    float3 col = SamplePhoto(bgUV, 0.0f).rgb;
 
     // 2. Volumetric sunlit god-rays radiating from upper-left / mouse-steered sun
     float2 sunOrigin = float2(-0.55f, -0.52f) + mouseP * 0.28f * mouseReact;

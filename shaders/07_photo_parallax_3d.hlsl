@@ -68,9 +68,9 @@ float4 main(PSIn input) : SV_Target {
     float2 caDir = normalize(aspectUV + 1e-4f) * edgeFactor;
 
     float3 col;
-    col.r = iBackground.SampleLevel(iSampler, saturate(pUV + caDir), 0.0f).r;
-    col.g = iBackground.SampleLevel(iSampler, saturate(pUV), 0.0f).g;
-    col.b = iBackground.SampleLevel(iSampler, saturate(pUV - caDir), 0.0f).b;
+    col.r = SamplePhoto(pUV + caDir, 0.0f).r;
+    col.g = SamplePhoto(pUV, 0.0f).g;
+    col.b = SamplePhoto(pUV - caDir, 0.0f).b;
 
     // Atmospheric floating dust motes / bokeh embers at 3 parallax depths
     float pFar  = ParticleLayer(aspectUV, t, 9.0f * scale,  0.14f, camOffset * 1.5f);

@@ -95,11 +95,11 @@ float4 main(PSIn input) : SV_Target {
     float2 bgUV = CoverUV(input.uv);
     float2 refractedUV = saturate(bgUV - refractOffset * 1.65f * intensity);
 
-    // Sample refracted photo with subtle chromatic dispersion through water
+    // Sample refracted photo with subtle chromatic dispersion through water (supports slideshow crossfade)
     float3 col;
-    col.r = iBackground.SampleLevel(iSampler, saturate(refractedUV + refractOffset * 0.12f * intensity), mipLevel).r;
-    col.g = iBackground.SampleLevel(iSampler, refractedUV, mipLevel).g;
-    col.b = iBackground.SampleLevel(iSampler, saturate(refractedUV - refractOffset * 0.12f * intensity), mipLevel).b;
+    col.r = SamplePhoto(refractedUV + refractOffset * 0.12f * intensity, mipLevel).r;
+    col.g = SamplePhoto(refractedUV, mipLevel).g;
+    col.b = SamplePhoto(refractedUV - refractOffset * 0.12f * intensity, mipLevel).b;
 
     // Specular rim highlight on raindrops
     float3 nrm = normalize(float3(refractOffset * 26.0f, 1.0f));

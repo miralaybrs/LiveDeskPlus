@@ -85,9 +85,9 @@ float4 main(PSIn input) : SV_Target {
 
     float mip = max(blurGlow - 1.0f, 0.0f) * 1.2f;
     float3 col;
-    col.r = iBackground.SampleLevel(iSampler, saturate(refractUV + normalXY * 0.003f), mip).r;
-    col.g = iBackground.SampleLevel(iSampler, refractUV, mip).g;
-    col.b = iBackground.SampleLevel(iSampler, saturate(refractUV - normalXY * 0.003f), mip).b;
+    col.r = SamplePhoto(refractUV + normalXY * 0.003f, mip).r;
+    col.g = SamplePhoto(refractUV, mip).g;
+    col.b = SamplePhoto(refractUV - normalXY * 0.003f, mip).b;
 
     // 4. Crisp neutral specular water highlights (preserves original photo colors faithfully)
     float3 nrm = normalize(float3(-normalXY * 1.8f, 1.0f));

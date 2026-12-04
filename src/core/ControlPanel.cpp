@@ -462,7 +462,7 @@ bool ControlPanel::Create(HINSTANCE hInstance, ControlPanelCallbacks callbacks) 
     hwnd_ = CreateWindowExW(
         0,
         kWindowClassName,
-        L"LIVEDESK PLUS v1.0",
+        L"LIVEDESK PLUS v1.1",
         style,
         (screenW - winW) / 2,
         (screenH - winH) / 2,
@@ -487,37 +487,38 @@ bool ControlPanel::Create(HINSTANCE hInstance, ControlPanelCallbacks callbacks) 
 }
 
 void ControlPanel::BuildLayout() {
-    cardLeft_   = D2D1::RectF(22.0f, 78.0f, 366.0f, 714.0f);
-    cardPhoto_  = D2D1::RectF(386.0f, 78.0f, 1118.0f, 294.0f);
-    photoPreviewRect_ = D2D1::RectF(cardPhoto_.left + 14.0f, cardPhoto_.top + 14.0f, cardPhoto_.right - 14.0f, cardPhoto_.top + 132.0f);
-    cardParams_ = D2D1::RectF(386.0f, 312.0f, 1118.0f, 714.0f);
+    cardLeft_   = D2D1::RectF(22.0f, 78.0f, 382.0f, 742.0f);
+    cardPhoto_  = D2D1::RectF(402.0f, 78.0f, 1198.0f, 306.0f);
+    photoPreviewRect_ = D2D1::RectF(cardPhoto_.left + 14.0f, cardPhoto_.top + 14.0f, cardPhoto_.right - 14.0f, cardPhoto_.top + 140.0f);
+    cardParams_ = D2D1::RectF(402.0f, 324.0f, 1198.0f, 742.0f);
     listViewport_ = D2D1::RectF(cardLeft_.left + 14.0f, cardLeft_.top + 84.0f, cardLeft_.right - 14.0f, cardLeft_.bottom - 68.0f);
 
     buttons_.clear();
 
     // Top Header Controls
-    buttons_.push_back({ ButtonId::LangToggle,      D2D1::RectF(556.0f, 22.0f, 634.0f, 52.0f), false, false, false, true });
-    buttons_.push_back({ ButtonId::AutoStartToggle, D2D1::RectF(644.0f, 22.0f, 846.0f, 52.0f), false, false, false, true });
-    buttons_.push_back({ ButtonId::ExitApp,         D2D1::RectF(1042.0f, 22.0f, 1118.0f, 52.0f), false, true,  false, true });
+    buttons_.push_back({ ButtonId::LangToggle,      D2D1::RectF(616.0f, 22.0f, 696.0f, 52.0f), false, false, false, true });
+    buttons_.push_back({ ButtonId::AutoStartToggle, D2D1::RectF(706.0f, 22.0f, 916.0f, 52.0f), false, false, false, true });
+    buttons_.push_back({ ButtonId::ExitApp,         D2D1::RectF(1120.0f, 22.0f, 1198.0f, 52.0f), false, true,  false, true });
 
     // Left sidebar filter tabs
     const float tabY1 = cardLeft_.top + 44.0f;
     const float tabY2 = cardLeft_.top + 72.0f;
-    buttons_.push_back({ ButtonId::TabAll,     D2D1::RectF(cardLeft_.left + 14.0f,  tabY1, cardLeft_.left + 114.0f, tabY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::TabPhoto,   D2D1::RectF(cardLeft_.left + 120.0f, tabY1, cardLeft_.left + 224.0f, tabY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::TabShaders, D2D1::RectF(cardLeft_.left + 230.0f, tabY1, cardLeft_.right - 14.0f, tabY2), false, false, false, true });
+    buttons_.push_back({ ButtonId::TabAll,     D2D1::RectF(cardLeft_.left + 14.0f,  tabY1, cardLeft_.left + 120.0f, tabY2), false, false, false, true });
+    buttons_.push_back({ ButtonId::TabPhoto,   D2D1::RectF(cardLeft_.left + 126.0f, tabY1, cardLeft_.left + 236.0f, tabY2), false, false, false, true });
+    buttons_.push_back({ ButtonId::TabShaders, D2D1::RectF(cardLeft_.left + 242.0f, tabY1, cardLeft_.right - 14.0f, tabY2), false, false, false, true });
 
     // Left sidebar bottom actions
     const float actY1 = cardLeft_.bottom - 52.0f;
     const float actY2 = cardLeft_.bottom - 14.0f;
-    buttons_.push_back({ ButtonId::NewShader,  D2D1::RectF(cardLeft_.left + 14.0f,  actY1, cardLeft_.left + 190.0f, actY2), true,  false, false, false });
-    buttons_.push_back({ ButtonId::EditShader, D2D1::RectF(cardLeft_.left + 198.0f, actY1, cardLeft_.right - 14.0f, actY2), false, false, false, false });
+    buttons_.push_back({ ButtonId::NewShader,  D2D1::RectF(cardLeft_.left + 14.0f,  actY1, cardLeft_.left + 198.0f, actY2), true,  false, false, false });
+    buttons_.push_back({ ButtonId::EditShader, D2D1::RectF(cardLeft_.left + 206.0f, actY1, cardLeft_.right - 14.0f, actY2), false, false, false, false });
 
-    // Photo preview floating buttons
+    // Photo preview floating buttons (top-right: Slideshow; bottom-right: Select Photo & Desktop WP)
+    buttons_.push_back({ ButtonId::SlideshowCycle,   D2D1::RectF(photoPreviewRect_.right - 166.0f, photoPreviewRect_.top + 10.0f, photoPreviewRect_.right - 12.0f, photoPreviewRect_.top + 38.0f), false, false, true, true });
     const float phY1 = photoPreviewRect_.bottom - 44.0f;
     const float phY2 = photoPreviewRect_.bottom - 12.0f;
-    buttons_.push_back({ ButtonId::SelectPhoto,      D2D1::RectF(photoPreviewRect_.right - 266.0f, phY1, photoPreviewRect_.right - 130.0f, phY2), true,  false, false, true });
-    buttons_.push_back({ ButtonId::DesktopWallpaper, D2D1::RectF(photoPreviewRect_.right - 122.0f, phY1, photoPreviewRect_.right - 12.0f,  phY2), false, false, true,  true });
+    buttons_.push_back({ ButtonId::SelectPhoto,      D2D1::RectF(photoPreviewRect_.right - 270.0f, phY1, photoPreviewRect_.right - 132.0f, phY2), true,  false, false, true });
+    buttons_.push_back({ ButtonId::DesktopWallpaper, D2D1::RectF(photoPreviewRect_.right - 124.0f, phY1, photoPreviewRect_.right - 12.0f,  phY2), false, false, true,  true });
 
     // Right card preset pills
     const float prY1 = cardParams_.top + 14.0f;
@@ -526,8 +527,8 @@ void ControlPanel::BuildLayout() {
     buttons_.push_back({ ButtonId::PresetCalm,    D2D1::RectF(cardParams_.right - 172.0f, prY1, cardParams_.right - 98.0f,  prY2), false, false, false, true });
     buttons_.push_back({ ButtonId::PresetNeon,    D2D1::RectF(cardParams_.right - 90.0f,  prY1, cardParams_.right - 18.0f,  prY2), false, false, false, true });
 
-    // 2-Column x 4-Row Pro Slider Grid
-    const float colW = 330.0f;
+    // 2-Column x 4-Row Pro Slider Grid (extra spacious for 1220px width)
+    const float colW = 362.0f;
     const float colGap = 32.0f;
     const float startX = cardParams_.left + 20.0f;
     const float startY = cardParams_.top + 56.0f;
@@ -535,34 +536,36 @@ void ControlPanel::BuildLayout() {
         const int col = i % 2;
         const int row = i / 2;
         const float x = startX + static_cast<float>(col) * (colW + colGap);
-        const float y = startY + static_cast<float>(row) * 56.0f;
+        const float y = startY + static_cast<float>(row) * 58.0f;
         sliderTracks_[i]   = D2D1::RectF(x, y + 24.0f, x + colW, y + 30.0f);
         sliderHitRects_[i] = D2D1::RectF(x - 8.0f, y + 8.0f, x + colW + 8.0f, y + 44.0f);
     }
 
     // Background Gradient Swatches (10 dark + bright/pastel presets) + Custom Color A/B + Color Shift Toggle
-    const float colorRowY1 = cardParams_.bottom - 104.0f;
-    const float colorRowY2 = cardParams_.bottom - 74.0f;
+    const float colorRowY1 = cardParams_.bottom - 108.0f;
+    const float colorRowY2 = cardParams_.bottom - 78.0f;
     const float swStartX = cardParams_.left + 132.0f;
     for (int i = 0; i < kNumBgSwatches; ++i) {
-        const float sx = swStartX + static_cast<float>(i) * 28.0f;
-        bgSwatchRects_[i] = D2D1::RectF(sx, colorRowY1 + 3.0f, sx + 23.0f, colorRowY2 - 3.0f);
+        const float sx = swStartX + static_cast<float>(i) * 30.0f;
+        bgSwatchRects_[i] = D2D1::RectF(sx, colorRowY1 + 3.0f, sx + 24.0f, colorRowY2 - 3.0f);
     }
-    buttons_.push_back({ ButtonId::PickBgColorA,     D2D1::RectF(swStartX + 286.0f, colorRowY1, swStartX + 344.0f, colorRowY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::PickBgColorB,     D2D1::RectF(swStartX + 350.0f, colorRowY1, swStartX + 408.0f, colorRowY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::ColorShiftToggle, D2D1::RectF(cardParams_.right - 178.0f, colorRowY1, cardParams_.right - 20.0f, colorRowY2), false, false, false, true });
+    buttons_.push_back({ ButtonId::PickBgColorA,     D2D1::RectF(swStartX + 308.0f, colorRowY1, swStartX + 372.0f, colorRowY2), false, false, false, true });
+    buttons_.push_back({ ButtonId::PickBgColorB,     D2D1::RectF(swStartX + 378.0f, colorRowY1, swStartX + 442.0f, colorRowY2), false, false, false, true });
+    buttons_.push_back({ ButtonId::ColorShiftToggle, D2D1::RectF(cardParams_.right - 196.0f, colorRowY1, cardParams_.right - 20.0f, colorRowY2), false, false, false, true });
 
-    // Bottom Dock inside cardParams_
-    const float dockY1 = cardParams_.bottom - 48.0f;
+    // Bottom Dock inside cardParams_ (FPS | Clock Widget | Pause & Reload)
+    const float dockY1 = cardParams_.bottom - 50.0f;
     const float dockY2 = cardParams_.bottom - 14.0f;
-    buttons_.push_back({ ButtonId::Fps30,       D2D1::RectF(cardParams_.left + 20.0f,   dockY1, cardParams_.left + 98.0f,   dockY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::Fps60,       D2D1::RectF(cardParams_.left + 106.0f,  dockY1, cardParams_.left + 184.0f,  dockY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::FpsVSync,    D2D1::RectF(cardParams_.left + 192.0f,  dockY1, cardParams_.left + 270.0f,  dockY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::PauseResume, D2D1::RectF(cardParams_.right - 224.0f, dockY1, cardParams_.right - 122.0f, dockY2), false, false, false, true });
-    buttons_.push_back({ ButtonId::Reload,      D2D1::RectF(cardParams_.right - 114.0f, dockY1, cardParams_.right - 20.0f,  dockY2), false, false, false, true });
+    buttons_.push_back({ ButtonId::Fps30,         D2D1::RectF(cardParams_.left + 20.0f,   dockY1, cardParams_.left + 90.0f,   dockY2), false, false, false, true });
+    buttons_.push_back({ ButtonId::Fps60,         D2D1::RectF(cardParams_.left + 96.0f,   dockY1, cardParams_.left + 166.0f,  dockY2), false, false, false, true });
+    buttons_.push_back({ ButtonId::FpsVSync,      D2D1::RectF(cardParams_.left + 172.0f,  dockY1, cardParams_.left + 242.0f,  dockY2), false, false, false, true });
+    buttons_.push_back({ ButtonId::ClockToggle,   D2D1::RectF(cardParams_.left + 266.0f,  dockY1, cardParams_.left + 402.0f,  dockY2), false, false, false, true });
+    buttons_.push_back({ ButtonId::ClockPosCycle, D2D1::RectF(cardParams_.left + 408.0f,  dockY1, cardParams_.left + 542.0f,  dockY2), false, false, false, true });
+    buttons_.push_back({ ButtonId::PauseResume,   D2D1::RectF(cardParams_.right - 210.0f, dockY1, cardParams_.right - 114.0f, dockY2), false, false, false, true });
+    buttons_.push_back({ ButtonId::Reload,        D2D1::RectF(cardParams_.right - 106.0f, dockY1, cardParams_.right - 20.0f,  dockY2), false, false, false, true });
 
     // Bottom footer clickable website link rect
-    websiteLinkRect_ = D2D1::RectF(958.0f, 724.0f, 1118.0f, 750.0f);
+    websiteLinkRect_ = D2D1::RectF(1036.0f, 752.0f, 1198.0f, 778.0f);
 }
 
 const wchar_t* ControlPanel::ButtonLabel(ButtonId id, bool paused, bool autoStart) const {
@@ -578,6 +581,24 @@ const wchar_t* ControlPanel::ButtonLabel(ButtonId id, bool paused, bool autoStar
         case ButtonId::EditShader:       return tr ? L"HLSL D\u00FCzenle" : L"Edit HLSL";
         case ButtonId::SelectPhoto:      return tr ? L"Foto\u011Fraf Se\u00E7..." : L"Select Photo...";
         case ButtonId::DesktopWallpaper: return tr ? L"Masa\u00FCst\u00FC" : L"Desktop WP";
+        case ButtonId::SlideshowCycle: {
+            const int mins = callbacks_.getSlideshowMinutes ? callbacks_.getSlideshowMinutes() : 0;
+            if (mins <= 0) return tr ? L"Slayt: Kapal\u0131" : L"Slideshow: Off";
+            if (mins == 1) return tr ? L"Slayt: 1 dk" : L"Slideshow: 1m";
+            if (mins == 5) return tr ? L"Slayt: 5 dk" : L"Slideshow: 5m";
+            return tr ? L"Slayt: 15 dk" : L"Slideshow: 15m";
+        }
+        case ButtonId::ClockToggle: {
+            const bool clk = callbacks_.isClockEnabled ? callbacks_.isClockEnabled() : false;
+            return tr ? (clk ? L"Saat: A\u00C7IK" : L"Saat: KAPALI") : (clk ? L"Clock: ON" : L"Clock: OFF");
+        }
+        case ButtonId::ClockPosCycle: {
+            const int pos = callbacks_.getClockPosition ? callbacks_.getClockPosition() : 0;
+            if (pos == 0) return tr ? L"Konum: Sa\u011F \u00DCst" : L"Pos: Top-Right";
+            if (pos == 1) return tr ? L"Konum: Orta" : L"Pos: Center";
+            if (pos == 2) return tr ? L"Konum: Sol Alt" : L"Pos: Bot-Left";
+            return tr ? L"Konum: Sa\u011F Alt" : L"Pos: Bot-Right";
+        }
         case ButtonId::PresetDefault:    return tr ? L"Varsay\u0131lan" : L"Default";
         case ButtonId::PresetCalm:       return tr ? L"Sakin" : L"Calm";
         case ButtonId::PresetNeon:       return L"Neon";
@@ -628,6 +649,9 @@ void ControlPanel::RefreshState() {
 
     if (callbacks_.getParams) {
         params_ = callbacks_.getParams();
+    }
+    if (callbacks_.isTurkishLanguage) {
+        lang_ = callbacks_.isTurkishLanguage() ? Language::TR : Language::EN;
     }
 
     ReloadPhotoThumbnail();
@@ -734,11 +758,11 @@ void ControlPanel::Paint() {
     D2D1_RECT_F verRc = D2D1::RectF(236.0f, 18.0f, 282.0f, 37.0f);
     fillRR(verRc, 9.0f, Hex(0x38BDF8, 0.18f), Hex(0x38BDF8, 0.55f), 1.0f);
     solidBrush_->SetColor(Hex(0x7DD3FC));
-    rt_->DrawTextW(L"v1.0", 4, fmtBadge_.Get(), verRc, solidBrush_.Get());
+    rt_->DrawTextW(L"v1.1", 4, fmtBadge_.Get(), verRc, solidBrush_.Get());
     const wchar_t* subTxt = tr ? L"DirectX 11 Ger\u00E7ek Zamanl\u0131 Shader & Foto\u011Fraf Motoru"
                                : L"DirectX 11 Real-Time Shader & Photo Wallpaper Engine";
     solidBrush_->SetColor(Hex(0xB8C7E0));
-    rt_->DrawTextW(subTxt, static_cast<UINT32>(wcslen(subTxt)), fmtSubtitle_.Get(), D2D1::RectF(70.0f, 40.0f, 530.0f, 58.0f), solidBrush_.Get());
+    rt_->DrawTextW(subTxt, static_cast<UINT32>(wcslen(subTxt)), fmtSubtitle_.Get(), D2D1::RectF(70.0f, 40.0f, 580.0f, 58.0f), solidBrush_.Get());
 
     // Live Status Pill
     const wchar_t* fpsTxt = (fps == FpsMode::Fps30) ? L"30 FPS" : (fps == FpsMode::Fps60 ? L"60 FPS" : L"VSYNC");
@@ -749,7 +773,7 @@ void ControlPanel::Paint() {
         swprintf(statusBuf, ARRAYSIZE(statusBuf), tr ? L"CANLI  \u00B7  %ls" : L"LIVE  \u00B7  %ls", fpsTxt);
     }
 
-    D2D1_RECT_F statusRc = D2D1::RectF(858.0f, 22.0f, 1030.0f, 52.0f);
+    D2D1_RECT_F statusRc = D2D1::RectF(928.0f, 22.0f, 1108.0f, 52.0f);
     fillRR(statusRc, 15.0f, Hex(0x24304F, 0.92f), Hex(paused ? 0xFBBF24 : 0x34D399, 0.50f), 1.0f);
     solidBrush_->SetColor(Hex(paused ? 0xFBBF24 : 0x34D399));
     rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(statusRc.left + 18.0f, (statusRc.top + statusRc.bottom) * 0.5f), 4.2f, 4.2f), solidBrush_.Get());
@@ -1016,6 +1040,11 @@ void ControlPanel::Paint() {
             fillRR(btn.rect, radius,
                    params_.colorShiftEnabled ? Hex(0x3B236E, 0.90f) : (isHover ? Hex(0x313E63) : Hex(0x283354)),
                    params_.colorShiftEnabled ? Hex(0xC084FC, 0.85f) : Hex(0x475A88), 1.0f);
+        } else if (btn.id == ButtonId::ClockToggle) {
+            const bool clkOn = callbacks_.isClockEnabled ? callbacks_.isClockEnabled() : false;
+            fillRR(btn.rect, radius,
+                   clkOn ? Hex(0x164E63, 0.85f) : (isHover ? Hex(0x313E63) : Hex(0x283354)),
+                   clkOn ? Hex(0x38BDF8, 0.80f) : Hex(0x475A88), 1.0f);
         } else if (btn.id == ButtonId::PickBgColorA || btn.id == ButtonId::PickBgColorB) {
             const COLORREF c = (btn.id == ButtonId::PickBgColorA) ? params_.bgColorA : params_.bgColorB;
             fillRR(btn.rect, radius, ColorRefToD2D(c, 0.95f), isHover ? Hex(0xFFFFFF, 0.75f) : Hex(0xFFFFFF, 0.30f), 1.2f);
@@ -1054,12 +1083,12 @@ void ControlPanel::Paint() {
 
     // 5. Sleek Studio Footer Bar (Branding, Author, Clickable Website)
     solidBrush_->SetColor(Hex(0x94A3B8));
-    rt_->DrawTextW(L"LIVEDESK PLUS  \u00B7  v1.0", 20, fmtSubtitle_.Get(),
-                   D2D1::RectF(24.0f, 724.0f, 260.0f, 750.0f), solidBrush_.Get());
+    rt_->DrawTextW(L"LIVEDESK PLUS  \u00B7  v1.1", 20, fmtSubtitle_.Get(),
+                   D2D1::RectF(24.0f, 752.0f, 260.0f, 778.0f), solidBrush_.Get());
 
     solidBrush_->SetColor(Hex(0xCBD5E1));
     rt_->DrawTextW(L"Hakan GERMAN  \u00B7", 15, fmtValue_.Get(),
-                   D2D1::RectF(780.0f, 724.0f, 954.0f, 750.0f), solidBrush_.Get());
+                   D2D1::RectF(858.0f, 752.0f, 1032.0f, 778.0f), solidBrush_.Get());
 
     solidBrush_->SetColor(hoveredWebsite_ ? Hex(0x7DD3FC) : Hex(0x38BDF8));
     rt_->DrawTextW(L"www.markadestek.com", 19, fmtValue_.Get(),
@@ -1203,6 +1232,9 @@ void ControlPanel::HandleMouseDown(float x, float y) {
             if (callbacks_.onSelectShader) {
                 callbacks_.onSelectShader(filteredShaders_[idx]);
             }
+            if (callbacks_.getParams) {
+                params_ = callbacks_.getParams();
+            }
             InvalidateRect(hwnd_, nullptr, FALSE);
             return;
         }
@@ -1252,9 +1284,19 @@ void ControlPanel::TriggerButton(ButtonId id) {
     switch (id) {
         case ButtonId::LangToggle:
             lang_ = (lang_ == Language::TR) ? Language::EN : Language::TR;
+            if (callbacks_.onLanguageChanged) callbacks_.onLanguageChanged(lang_ == Language::TR);
             break;
         case ButtonId::AutoStartToggle:
             if (callbacks_.onToggleAutoStart) callbacks_.onToggleAutoStart();
+            break;
+        case ButtonId::SlideshowCycle:
+            if (callbacks_.onCycleSlideshow) callbacks_.onCycleSlideshow();
+            break;
+        case ButtonId::ClockToggle:
+            if (callbacks_.onToggleClock) callbacks_.onToggleClock();
+            break;
+        case ButtonId::ClockPosCycle:
+            if (callbacks_.onCycleClockPosition) callbacks_.onCycleClockPosition();
             break;
         case ButtonId::TabAll:
             activeTab_ = FilterTab::All;

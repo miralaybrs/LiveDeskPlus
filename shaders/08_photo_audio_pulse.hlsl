@@ -36,9 +36,9 @@ float4 main(PSIn input) : SV_Target {
     float2 dir = normalize(aspectUV + 1e-4f) * caAmount;
 
     float3 col;
-    col.r = iBackground.SampleLevel(iSampler, saturate(bgUV + dir), 0.0f).r;
-    col.g = iBackground.SampleLevel(iSampler, saturate(bgUV), 0.0f).g;
-    col.b = iBackground.SampleLevel(iSampler, saturate(bgUV - dir), 0.0f).b;
+    col.r = SamplePhoto(bgUV + dir, 0.0f).r;
+    col.g = SamplePhoto(bgUV, 0.0f).g;
+    col.b = SamplePhoto(bgUV - dir, 0.0f).b;
 
     // 3. Subtle neon edge-detection glow reacting to mids & treble
     float2 texel = 2.0f / res;

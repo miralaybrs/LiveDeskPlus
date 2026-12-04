@@ -37,12 +37,16 @@ public:
     bool Resize(UINT width, UINT height);
     void ClearHistory();
 
-    // Renders activePixelShader into PingPongBuffer (reading iPrevFrame from t0 and iBackground from t1),
-    // blits the result to the swapchain backbuffer, swaps PingPongBuffer, and presents.
+    // Renders activePixelShader into PingPongBuffer (reading iPrevFrame from t0, iBackground from t1,
+    // and iBackgroundPrev from t2), blits + composites optional ClockOverlay to the backbuffer,
+    // swaps PingPongBuffer, and presents.
     void RenderFrame(ID3D11PixelShader* activePixelShader,
                      const ShaderConstants& constants,
                      bool vsync,
-                     ID3D11ShaderResourceView* backgroundSRV = nullptr);
+                     ID3D11ShaderResourceView* backgroundSRV = nullptr,
+                     ID3D11ShaderResourceView* backgroundPrevSRV = nullptr,
+                     ID3D11ShaderResourceView* clockSRV = nullptr,
+                     const float clockUvRect[4] = nullptr);
 
     ID3D11Device* GetDevice() const { return device_.Get(); }
     ID3D11DeviceContext* GetContext() const { return context_.Get(); }
@@ -61,6 +65,7 @@ private:
     Microsoft::WRL::ComPtr<ID3D11VertexShader> fullscreenVS_;
     Microsoft::WRL::ComPtr<ID3D11PixelShader> blitPS_;
     Microsoft::WRL::ComPtr<ID3D11Buffer> constantBuffer_;
+    Microsoft::WRL::ComPtr<ID3D11Buffer> overlayBuffer_;
     Microsoft::WRL::ComPtr<ID3D11SamplerState> linearClampSampler_;
 
     PingPongBuffer pingPong_;

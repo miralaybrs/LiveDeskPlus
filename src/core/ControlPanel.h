@@ -44,6 +44,14 @@ struct ControlPanelCallbacks {
     std::function<std::pair<UINT, UINT>()> getActivePhotoSize;
     std::function<bool()> isAutoStartEnabled;
     std::function<void()> onToggleAutoStart;
+    std::function<bool()> isClockEnabled;
+    std::function<void()> onToggleClock;
+    std::function<int()> getClockPosition;
+    std::function<void()> onCycleClockPosition;
+    std::function<int()> getSlideshowMinutes;
+    std::function<void()> onCycleSlideshow;
+    std::function<bool()> isTurkishLanguage;
+    std::function<void(bool)> onLanguageChanged;
     std::function<FpsMode()> getFpsMode;
     std::function<void(FpsMode)> onSelectFpsMode;
     std::function<bool()> isManualPaused;
@@ -87,6 +95,9 @@ private:
         EditShader,
         SelectPhoto,
         DesktopWallpaper,
+        SlideshowCycle,
+        ClockToggle,
+        ClockPosCycle,
         PresetDefault,
         PresetCalm,
         PresetNeon,
@@ -142,8 +153,8 @@ private:
     void SetParamByIndex(int idx, float value);
 
     static constexpr const wchar_t* kWindowClassName = L"LiveDeskPlus_ProD2DStudioClass";
-    static constexpr int kClientW = 1140;
-    static constexpr int kClientH = 762;
+    static constexpr int kClientW = 1220;
+    static constexpr int kClientH = 790;
     static constexpr int kNumSliders = 8;
     static constexpr int kNumBgSwatches = 10;
 

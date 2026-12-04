@@ -82,9 +82,9 @@ float4 main(PSIn input) : SV_Target {
     float2 caDir = normalize(aspectUV + 1e-4f) * ca;
 
     float3 col;
-    col.r = iBackground.SampleLevel(iSampler, saturate(finalUV + caDir), mip).r;
-    col.g = iBackground.SampleLevel(iSampler, finalUV, mip).g;
-    col.b = iBackground.SampleLevel(iSampler, saturate(finalUV - caDir), mip).b;
+    col.r = SamplePhoto(finalUV + caDir, mip).r;
+    col.g = SamplePhoto(finalUV, mip).g;
+    col.b = SamplePhoto(finalUV - caDir, mip).b;
 
     // Droplet specular glint
     float spec = pow(max(dot(normalize(float3(refractOffset * 22.0f, 1.0f)), normalize(float3(-0.35f, -0.75f, 0.55f))), 0.0f), 20.0f);

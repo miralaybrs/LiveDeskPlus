@@ -46,7 +46,7 @@ float4 main(PSIn input) : SV_Target {
 
     // 1. Sample user's photo cleanly with 100% original colors
     float2 bgUV = CoverUV(uv);
-    float3 col = iBackground.SampleLevel(iSampler, saturate(bgUV), 0.0f).rgb;
+    float3 col = SamplePhoto(bgUV, 0.0f).rgb;
 
     // Wind steered gently by mouse X position
     float wind = mouseP.x * 1.35f * mouseReact + 0.18f * sin(t * 0.25f);

@@ -1,9 +1,9 @@
-# LIVEDESK PLUS v1.0
+# LIVEDESK PLUS v1.1
 
 Ultra-lightweight, native Windows 10 & Windows 11 (24H2+) live wallpaper & real-time HLSL shader studio built with **C++20, Win32 API, DirectX 11, Direct2D/DirectWrite, WIC, and WASAPI** — with **zero external dependencies** (no Electron, no CEF, no Qt, no third-party audio/image libraries).
 
 > **Author:** Hakan GERMAN · [www.markadestek.com](https://www.markadestek.com)  
-> **Version:** `1.0`
+> **Version:** `1.1`
 
 ---
 
@@ -44,6 +44,9 @@ Ultra-lightweight, native Windows 10 & Windows 11 (24H2+) live wallpaper & real-
 | 13 | `13_photo_sunbeams.hlsl` | Photo | Warm volumetric sunlit god-rays & falling sakura/light petals |
 | 14 | `14_matrix_rain.hlsl` | Shader | Classic cascading phosphor green Matrix digital code rain |
 | 15 | `15_photo_snowfall.hlsl` | Photo | Multi-layer soft bokeh snowfall drifting downward over your photo |
+| 16 | `16_cyber_synthwave.hlsl` | Shader | Retro-futuristic neon Synthwave sun, laser grid & horizon mountains |
+| 17 | `17_cosmic_blackhole.hlsl` | Shader | Interstellar swirling accretion disk & gravitational-lensing starfield |
+| 18 | `18_neon_aurora.hlsl` | Shader | Shimmering Northern Lights (Aurora Borealis) & glossy lake reflection |
 
 ---
 

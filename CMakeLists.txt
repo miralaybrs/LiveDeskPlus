@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(LiveDeskPlus VERSION 1.0 LANGUAGES CXX)
+project(LiveDeskPlus VERSION 1.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -10,11 +10,13 @@ set(SOURCES
     src/core/DesktopWindow.cpp
     src/core/TrayIcon.cpp
     src/core/ControlPanel.cpp
+    src/core/ConfigManager.cpp
     src/core/PerformanceGuard.cpp
     src/graphics/DX11Renderer.cpp
     src/graphics/PingPongBuffer.cpp
     src/graphics/ShaderManager.cpp
     src/graphics/TextureLoader.cpp
+    src/graphics/ClockOverlay.cpp
     src/input/MouseTracker.cpp
     src/input/AudioAnalyzer.cpp
 )
@@ -23,11 +25,13 @@ set(HEADERS
     src/core/DesktopWindow.h
     src/core/TrayIcon.h
     src/core/ControlPanel.h
+    src/core/ConfigManager.h
     src/core/PerformanceGuard.h
     src/graphics/DX11Renderer.h
     src/graphics/PingPongBuffer.h
     src/graphics/ShaderManager.h
     src/graphics/TextureLoader.h
+    src/graphics/ClockOverlay.h
     src/input/MouseTracker.h
     src/input/AudioAnalyzer.h
 )
